@@ -19,15 +19,18 @@ from app.services import embeddings
 logger = logging.getLogger("ip_sakti")
 RANK_CONSTANT = 60  # standard value for reciprocal rank fusion
 CANDIDATES = 30  # passages per side, before they are grouped by rule
+# With full laws loaded, common words match many sections, so keywords count less than meaning.
+# Measured with /api/dev/compare-search.
+KEYWORD_WEIGHT = 0.25
 Rule = Tuple[str, str]  # (kind, citation anchor)
 RETRY_AFTER = 60  # seconds without vector search after a failure, so users don't wait on every question
 
 
-def merge_ranks(*rankings: List[Any]) -> List[Any]:
+def merge_ranks(keyword: List[Any], meaning: List[Any], keyword_weight: float = KEYWORD_WEIGHT) -> List[Any]:
     scores: Dict[Any, float] = {}
-    for ranking in rankings:
+    for ranking, weight in ((keyword, keyword_weight), (meaning, 1.0)):
         for rank, item in enumerate(ranking, start=1):
-            scores[item] = scores.get(item, 0) + 1 / (RANK_CONSTANT + rank)
+            scores[item] = scores.get(item, 0) + weight / (RANK_CONSTANT + rank)
     return sorted(scores, key=lambda item: -scores[item])
 
 

@@ -9,6 +9,8 @@ from app.rag.corpus import get_passage
 from app.rag.search import CANDIDATES, HybridSearch, merge_ranks
 from app.services.embeddings import embed
 
+WEIGHTS = (0.05, 0.1, 0.25, 0.5, 1.0)
+
 
 @lru_cache(maxsize=1)  # one run per server start, because it calls paid services
 def compare() -> Dict[str, Any]:
@@ -23,7 +25,8 @@ def compare() -> Dict[str, Any]:
             keyword = search.rules([p["chunk_id"] for p in search.keyword.retrieve(question, jurisdiction, CANDIDATES)])
             hits = vector_store.search(vector, jurisdiction, CANDIDATES)
             meaning = search.rules([h["id"] for h in hits if h["id"] in search.by_id])
-            results = {"keyword": keyword, "meaning": meaning, "both": merge_ranks(keyword, meaning)}
+            results = {"keyword": keyword, "meaning": meaning, "both": merge_ranks(keyword, meaning),
+                       **{f"both, keyword weight {w}": merge_ranks(keyword, meaning, w) for w in WEIGHTS}}
             for name, found in results.items():
                 rank = next((n for n, rule in enumerate(found, start=1) if rule in right), 999)
                 ranks.setdefault(name, []).append(rank)
