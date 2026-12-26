@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -9,10 +10,13 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agents.graph import ask, new_state, orchestration_graph
+from app.agents.graph import ask, new_state, orchestration_graph, retriever
 from app.agents.specialists import AGENTS
 from app.rag.corpus import load_passages
+from app.evaluation.compare_search import compare
+from app.services import setup_check
 from app.services.bhashini import SUPPORTED_LANGUAGES, BhashiniService
+from app.services.embeddings import EmbeddingError
 
 logger = logging.getLogger("ip_sakti")
 router = APIRouter(prefix="/api", tags=["IP-SAKTI Core"])
@@ -104,12 +108,34 @@ def health_check():
     passages = load_passages()
     return {
         "status": "healthy",
-        "version": "1.2.0",
+        "version": "2.0.0-dev",
         "passages": len(passages),
         "passages_rechecked": sum(1 for p in passages if p["last_checked"]),
+        "search": retriever.status,
         "translation_configured": bool(bhashini_service.user_id and bhashini_service.ulca_api_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
+
+
+def _test_app_only() -> None:
+    """These pages call paid services, so they exist only where DEV_TOOLS=1 (never on the live site)."""
+    if os.getenv("DEV_TOOLS") != "1":
+        raise HTTPException(status_code=404, detail="Not Found")
+
+
+@router.get("/dev/setup-check")
+def dev_setup_check():
+    _test_app_only()
+    return setup_check.run()
+
+
+@router.get("/dev/compare-search")
+def dev_compare_search():
+    _test_app_only()
+    try:
+        return compare()
+    except EmbeddingError as error:
+        raise HTTPException(status_code=503, detail=str(error))
 
 
 @router.post("/analyze", response_model=AnalysisResponse)

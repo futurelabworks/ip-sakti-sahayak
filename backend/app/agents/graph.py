@@ -12,11 +12,11 @@ from app.agents.classifier import FormulationClassifier
 from app.agents.router import JurisdictionRouter
 from app.agents.specialists import AGENTS, named_provision_findings
 from app.rag.corpus import find_provision, get_passage
-from app.rag.retriever import StatutoryRetriever
+from app.rag.search import HybridSearch
 from app.rag.verifier import DPDPGuard
 
 guard = DPDPGuard()
-retriever = StatutoryRetriever()
+retriever = HybridSearch()
 classifier = FormulationClassifier()
 router = JurisdictionRouter()
 

@@ -1,4 +1,6 @@
+import logging
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,9 +9,19 @@ from fastapi.middleware.cors import CORSMiddleware
 BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(BASE_DIR))
 
+from app.agents.graph import retriever
 from app.api.routes import router as api_router
 
+logging.basicConfig(level=logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    retriever.start()
+    yield
+
 app = FastAPI(
+    lifespan=lifespan,
     title="IP-SAKTI Sahayak API",
     description="Multilingual, RAG-grounded IPR and Regulatory Assistant for Ayurveda & Traditional Knowledge",
     version="1.0.0",

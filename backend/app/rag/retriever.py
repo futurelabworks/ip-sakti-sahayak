@@ -1,7 +1,7 @@
 """Keyword search (BM25) over the law passages.
 
 It needs no model download, works offline and always searches the current files.
-Phase 2 adds multilingual vector search beside it.
+search.py adds multilingual vector search beside it.
 """
 
 import math
