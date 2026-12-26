@@ -3,13 +3,19 @@
 The markdown files are the only source of truth. Nothing is cached on disk, so a
 corrected file takes effect the next time the server starts.
 
+There are two kinds of passage:
+    summary   our short explanation, from the markdown files. Answers cite these.
+    official  the text of the law itself, from corpus/official (made by tools/extract_laws.py).
+
 A file's front matter gives its default status, check date and source. A section
 can override them with its own lines:
     Law: Drugs Rules 1945      (when the section belongs to a different law)
     Status: replaced
+    Official: Patents Act 1970, Section 3(p); ...   (the law text that this section explains)
     Checked: 2026-12-26 https://official-source.example
 """
 
+import json
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -50,7 +56,7 @@ def _load_file(path: Path) -> List[Dict[str, Any]]:
         checked = meta.get("last_checked")
         source_url = meta.get("source_url")
 
-        lines = []
+        lines, official = [], []
         for line in text.strip().splitlines():
             if m := re.match(r"Law:\s*(.+?)\s*$", line):
                 law = m.group(1)
@@ -58,6 +64,8 @@ def _load_file(path: Path) -> List[Dict[str, Any]]:
                 status = m.group(1)
             elif m := re.match(r"Checked:\s*(\S+)\s+(\S+)\s*$", line):
                 checked, source_url = m.groups()
+            elif m := re.match(r"Official:\s*(.+?)\s*$", line):
+                official = [name.strip() for name in m.group(1).split(";")]
             else:
                 lines.append(line)
 
@@ -67,6 +75,8 @@ def _load_file(path: Path) -> List[Dict[str, Any]]:
         slug = re.sub(r"\W+", "_", provision).strip("_")
         passages.append(
             {
+                "kind": "summary",
+                "official": official,
                 "chunk_id": f"{meta['doc_id']}_{slug}",
                 "citation_anchor": f"{law}, {provision}",
                 "provision": provision,
@@ -93,6 +103,43 @@ def load_passages() -> tuple:
     if duplicates:
         raise ValueError(f"Duplicate citation anchors in corpus: {duplicates}")
     return tuple(passages)
+
+
+@lru_cache(maxsize=1)
+def load_official() -> tuple:
+    """Every part of every section. Long sections have several parts, so that search stays precise."""
+    passages = []
+    for path in sorted((CORPUS_DIR / "official").glob("*.json")):
+        for e in json.loads(path.read_text(encoding="utf-8")):
+            passages.append({
+                **{k: e[k] for k in ("act_name", "provision", "title", "jurisdiction", "status", "source_url", "as_on")},
+                "kind": "official", "chunk_id": e["id"], "citation_anchor": f"{e['act_name']}, {e['provision']}",
+                "regime": "", "last_checked": None, "content": e["text"],
+            })
+    return tuple(passages)
+
+
+@lru_cache(maxsize=1)
+def _official_by_anchor() -> Dict[str, Dict[str, Any]]:
+    sections: Dict[str, Dict[str, Any]] = {}
+    for p in load_official():
+        if p["citation_anchor"] in sections:
+            sections[p["citation_anchor"]]["content"] += "\n" + p["content"]
+        else:
+            sections[p["citation_anchor"]] = dict(p)
+    return sections
+
+
+def get_official(anchor: str) -> Optional[Dict[str, Any]]:
+    """A whole section of a law, with its parts joined."""
+    return _official_by_anchor().get(anchor)
+
+
+def with_official_text(passage: Dict[str, Any]) -> Dict[str, Any]:
+    """Adds the law text that a summary explains, for the source panel."""
+    sections = [get_official(a) for a in passage.get("official", [])]
+    return {**passage, "official": [
+        {k: s[k] for k in ("citation_anchor", "title", "as_on", "source_url", "content")} for s in sections if s]}
 
 
 def get_passage(anchor: str) -> Optional[Dict[str, Any]]:

@@ -11,7 +11,7 @@ from app.agents import scope as scope_check
 from app.agents.classifier import FormulationClassifier
 from app.agents.router import JurisdictionRouter
 from app.agents.specialists import AGENTS, named_provision_findings
-from app.rag.corpus import find_provision, get_passage
+from app.rag.corpus import find_provision, get_passage, with_official_text
 from app.rag.search import HybridSearch
 from app.rag.verifier import DPDPGuard
 
@@ -161,9 +161,9 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
         passage = get_passage(anchor)
         if passage is None:  # A finding without its source must never reach the user.
             raise LookupError(f"Finding cites a passage that is not in the corpus: {anchor}")
-        cited.append({**passage, "role": "cited"})
+        cited.append({**with_official_text(passage), "role": "cited"})
     related = [
-        {**p, "role": "related"}
+        {**with_official_text(p), "role": "related"}
         for j in active for p in retriever.retrieve(state["user_query"], j, top_k=3)
         if p["citation_anchor"] not in anchors
     ]

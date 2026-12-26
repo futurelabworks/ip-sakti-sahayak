@@ -1,7 +1,18 @@
 import React from 'react';
 import { X, ExternalLink, Bookmark, Scale } from 'lucide-react';
 
+interface OfficialText {
+  citation_anchor: string;
+  title: string;
+  as_on: string;
+  source_url: string;
+  content: string;
+}
+
 export interface RetrievedChunk {
+  kind: 'summary' | 'official';
+  official?: OfficialText[];
+  as_on?: string;
   chunk_id: string;
   citation_anchor: string;
   jurisdiction: string;
@@ -20,6 +31,20 @@ interface Props {
   chunk: RetrievedChunk | null;
 }
 
+const LawText: React.FC<{ law: OfficialText }> = ({ law }) => (
+  <div className="rounded-xl bg-slate-950 border border-emerald-900 p-4">
+    <p className="text-sm font-semibold text-slate-100">{law.citation_anchor}</p>
+    <p className="text-xs text-slate-400 mt-0.5">{law.title}</p>
+    <div className="mt-3 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto whitespace-pre-wrap">{law.content}</div>
+    <p className="mt-3 text-xs text-slate-400">
+      Law as on {law.as_on}.{' '}
+      <a href={law.source_url} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
+        Compare with the official source
+      </a>
+    </p>
+  </div>
+);
+
 export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
   if (!isOpen || !chunk) return null;
 
@@ -32,7 +57,7 @@ export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-sm transition-opacity">
       <div className="fixed inset-y-0 right-0 max-w-xl w-full bg-slate-900 border-l border-slate-800 shadow-2xl p-6 flex flex-col justify-between">
-        <div>
+        <div className="min-h-0 overflow-y-auto pr-1">
           <div className="flex items-center justify-between pb-4 border-b border-slate-800">
             <div className="flex items-center gap-2">
               <Scale className="w-5 h-5 text-emerald-400" />
@@ -61,19 +86,30 @@ export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
               <span className={`px-2.5 py-1 rounded-md text-xs font-medium border ${status.style}`}>{status.label}</span>
             </div>
 
-            <div className="mt-4">
-              <span className="text-xs font-semibold text-slate-400">Our summary of this rule (not the official text):</span>
+            {chunk.kind === 'official' && <LawText law={{ ...chunk, as_on: chunk.as_on ?? '', source_url: chunk.source_url ?? '' }} />}
+
+            {chunk.kind === 'summary' && <div className="mt-4">
+              <span className="text-xs font-semibold text-slate-400">Our summary (not the official text):</span>
               <div className="mt-2 p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto whitespace-pre-wrap">
                 {chunk.content}
               </div>
-            </div>
+            </div>}
+
+            {chunk.kind === 'summary' && (chunk.official?.length ? (
+              <div className="space-y-3">
+                <span className="text-xs font-semibold text-emerald-400">Text of the law:</span>
+                {chunk.official.map((law) => <LawText key={law.citation_anchor} law={law} />)}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-400">The law text for this rule is not in the app yet. Use the source link where one is shown.</p>
+            ))}
           </div>
         </div>
 
         <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <Bookmark className="w-4 h-4 text-slate-500" />
-            <span>{chunk.last_checked ? `Checked on ${chunk.last_checked}` : 'Not rechecked yet'}</span>
+            <span>{chunk.kind === 'official' ? `Law as on ${chunk.as_on}` : chunk.last_checked ? `Summary checked on ${chunk.last_checked}` : 'Summary not rechecked yet'}</span>
           </div>
           {chunk.source_url && (
           <a

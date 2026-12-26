@@ -14,9 +14,11 @@ source_type: encyclopedia summary
 # Advertising an Ayurvedic medicine
 
 ## Section 3: Banned disease claims
+Official: Drugs and Magic Remedies Act 1954, Section 3; Drugs and Magic Remedies Act 1954, Schedule
 No person may take part in publishing an advertisement that suggests a drug can diagnose, cure, mitigate, treat or prevent a disease or condition listed in the Schedule. The Schedule includes diabetes, cancer, high or low blood pressure, heart diseases, obesity, epilepsy, glaucoma, paralysis, rheumatism, tuberculosis and sexual impotence, among others.
 
 ## Penalties: First and later convictions
+Official: Drugs and Magic Remedies Act 1954, Section 7
 A first conviction can bring imprisonment of up to six months, a fine, or both. A later conviction can bring imprisonment of up to one year.
 
 ## Rule 170: Advance approval of Ayurvedic advertisements

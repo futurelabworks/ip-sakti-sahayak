@@ -12,8 +12,9 @@ from pydantic import BaseModel, Field
 
 from app.agents.graph import ask, new_state, orchestration_graph, retriever
 from app.agents.specialists import AGENTS
-from app.rag.corpus import load_passages
+from app.rag.corpus import load_official, load_passages
 from app.evaluation.compare_search import compare
+from app.rag.vector_store import StoreError
 from app.services import setup_check
 from app.services.bhashini import SUPPORTED_LANGUAGES, BhashiniService
 from app.services.embeddings import EmbeddingError
@@ -111,6 +112,7 @@ def health_check():
         "version": "2.0.0-dev",
         "passages": len(passages),
         "passages_rechecked": sum(1 for p in passages if p["last_checked"]),
+        "official_passages": len(load_official()),
         "search": retriever.status,
         "translation_configured": bool(bhashini_service.user_id and bhashini_service.ulca_api_key),
         "timestamp": datetime.now(timezone.utc).isoformat(),
@@ -134,7 +136,7 @@ def dev_compare_search():
     _test_app_only()
     try:
         return compare()
-    except EmbeddingError as error:
+    except (EmbeddingError, StoreError) as error:
         raise HTTPException(status_code=503, detail=str(error))
 
 

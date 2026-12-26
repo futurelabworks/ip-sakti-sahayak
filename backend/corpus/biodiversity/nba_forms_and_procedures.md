@@ -14,12 +14,15 @@ source_url: https://www.nbaindia.nic.in/sites/default/files/2026-07/imp_formIII.
 # National Biodiversity Authority forms for intellectual property
 
 ## Form 7: Prior approval for section 3(2) persons
+Official: Biological Diversity Rules 2024, Rule 16
 Foreign persons and foreign-controlled entities covered by section 3(2) use Form 7 to seek prior approval of the NBA before an intellectual property right is granted.
 
 ## Form 8: Registration for section 7 persons
+Official: Biological Diversity Rules 2024, Rule 16
 Indian citizens and Indian-controlled entities covered by section 7 use Form 8 to register with the NBA before an intellectual property right is granted.
 
 ## Form 9: Approval to commercialise the right
+Official: Biological Diversity Rules 2024, Rule 16
 Section 7 persons who registered through Form 8 use Form 9 to seek prior approval of the NBA when they commercialise the intellectual property right.
 
 ## Form III: Old application for intellectual property approval

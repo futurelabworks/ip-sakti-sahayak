@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from typing import Any, Dict, List, Optional
 
-from app.rag.corpus import load_passages
+from app.rag.corpus import load_official, load_passages
 
 STOPWORDS = set(
     "a an the and or of to in on for is are be can could do does did i my me we our you your it "
@@ -30,7 +30,7 @@ def tokenize(text: str) -> List[str]:
 
 class StatutoryRetriever:
     def __init__(self) -> None:
-        self.passages = load_passages()
+        self.passages = load_passages() + load_official()
         self.docs = [
             Counter(
                 tokenize(

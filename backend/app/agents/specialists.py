@@ -137,7 +137,7 @@ def regulatory_agent(category: str, query: str, topics: List[str]) -> List[Findi
             "stays with the advertiser.", f"{DR}, Rule 170"))
         out.append(finding("A first conviction can bring up to six months in prison, a fine, or both.", f"{AD}, Penalties"))
         if "aahar" in c:
-            out.append(finding("Ayurveda Aahara is food, so it cannot claim to treat or cure a disease.",
+            out.append(finding("Ayurveda Aahara is food, so it cannot claim to prevent, treat or cure a disease.",
                                f"{FA}, Scope and Legal Boundary"))
     if "licensing" in topics or not topics:
         if "classical" in c:
@@ -151,12 +151,12 @@ def regulatory_agent(category: str, query: str, topics: List[str]) -> List[Findi
                 f"{PH}, Definition (Rule 2(eb))", f"{PH}, Licensing & Approval Gateway (Rule 122DA & 122E)"))
         elif "aahar" in c:
             out.append(finding(
-                "This is regulated as food by FSSAI. Synthetic vitamins, minerals and amino acids cannot be added.",
+                "This is regulated as food by FSSAI. Vitamins, minerals and amino acids cannot be added.",
                 f"{FA}, Scope and Legal Boundary", f"{FA}, Critical Formulation Constraints"))
         elif "proprietary" in c:
             out.append(finding(
-                "A patent or proprietary Ayurvedic medicine needs evidence of safety and effectiveness. How much depends on "
-                "how far it departs from the classical texts.", f"{DC}, Section 3(h)", f"{DR}, Rule 158B"))
+                "A patent or proprietary Ayurvedic medicine needs published literature on its ingredients and a pilot study. "
+                "A safety study is also needed if it contains a Schedule E(1) ingredient.", f"{DC}, Section 3(h)", f"{DR}, Rule 158B"))
     return out
 
 

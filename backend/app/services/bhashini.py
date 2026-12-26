@@ -74,6 +74,7 @@ PROTECTED_ENTITIES = [
     "Form 7",
     "Form 8",
     "Form 9",
+    "Form 11A",
     "Form 11",
     "Form A",
     "Rule 170",

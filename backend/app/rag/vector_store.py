@@ -1,6 +1,6 @@
 """Law passages and their vectors in Supabase (PostgreSQL with pgvector).
 
-The markdown files stay the source of truth. sync() copies them to the database and
+The files in /corpus stay the source of truth. sync() copies them to the database and
 embeds only the passages that changed, so the index can never fall behind the law files.
 """
 
@@ -12,8 +12,11 @@ from typing import Any, Dict, List, Optional
 
 import requests
 
-from app.rag.corpus import load_passages
+from app.rag.corpus import load_official, load_passages
 from app.services import embeddings
+
+SAVE_BATCH = 40
+PAGE = 1000  # Supabase returns at most 1,000 rows per request
 
 
 class StoreError(RuntimeError):
@@ -48,28 +51,36 @@ def _row(p: Dict[str, Any]) -> Dict[str, Any]:
     row = {
         "id": p["chunk_id"],
         **{k: p[k] for k in ("citation_anchor", "act_name", "provision", "title", "jurisdiction", "status",
-                             "last_checked", "source_url", "content")},
+                             "last_checked", "source_url", "content", "kind")},
+        "as_on": p.get("as_on"),
     }
     fingerprint = json.dumps([embeddings.SEARCH_MODEL, row], sort_keys=True, ensure_ascii=False)
     return {**row, "content_hash": hashlib.sha256(fingerprint.encode()).hexdigest()}
 
 
 def stored_hashes() -> Dict[str, str]:
-    return {r["id"]: r["content_hash"] for r in _call("GET", "law_passages?select=id,content_hash").json()}
+    found: Dict[str, str] = {}
+    while True:
+        rows = _call("GET", f"law_passages?select=id,content_hash&order=id&limit={PAGE}&offset={len(found)}").json()
+        found.update({r["id"]: r["content_hash"] for r in rows})
+        if len(rows) < PAGE:
+            return found
 
 
 def sync() -> Dict[str, int]:
-    passages = load_passages()
+    passages = load_passages() + load_official()
     rows = {p["chunk_id"]: _row(p) for p in passages}
     stored = stored_hashes()
     changed = [p for p in passages if stored.get(p["chunk_id"]) != rows[p["chunk_id"]]["content_hash"]]
     removed = [i for i in stored if i not in rows]
 
-    if changed:
-        vectors = embeddings.embed([passage_text(p) for p in changed])
+    # Each batch is saved at once, so a restart in the middle continues where it stopped.
+    for start in range(0, len(changed), SAVE_BATCH):
+        batch = changed[start:start + SAVE_BATCH]
+        vectors = embeddings.embed([passage_text(p) for p in batch])
         now = datetime.now(timezone.utc).isoformat()
         payload = [{**rows[p["chunk_id"]], "embedding": json.dumps(v), "updated_at": now}
-                   for p, v in zip(changed, vectors)]
+                   for p, v in zip(batch, vectors)]
         _call("POST", "law_passages?on_conflict=id", json=payload,
               headers={"Prefer": "resolution=merge-duplicates,return=minimal"})
     for passage_id in removed:

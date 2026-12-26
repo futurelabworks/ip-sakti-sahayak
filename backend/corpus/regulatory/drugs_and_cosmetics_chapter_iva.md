@@ -11,17 +11,22 @@ status: in_force
 # Drugs and Cosmetics Act, 1940 (Chapter IV-A) & Rule 158B
 
 ## Section 3(a) - Ayurvedic, Siddha or Unani (ASU) Drug Definition
+Official: Drugs & Cosmetics Act 1940, Section 3
 Medicines intended for internal or external use in the diagnosis, treatment, mitigation or prevention of disease in human beings or animals, manufactured strictly in accordance with formulae described in the authoritative books specified in the **First Schedule**.
+Checked: 2026-12-27 https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/acts_and_rules/Drugs%20and%20Cosmetics%20Act,%201940.pdf
 
 ## Section 3(h) - Patent or Proprietary (P&P) Medicine
-In relation to ASU systems, a drug that is not solely a classical text formula, but contains ingredients mentioned in the First Schedule books, manufactured according to modern or altered formulations.
+Official: Drugs & Cosmetics Act 1940, Section 3
+For Ayurvedic, Siddha and Unani systems, a formulation that contains only ingredients mentioned in the formulae of the First Schedule books, but is not itself a formulation from those books. Medicines given by injection (the parenteral route) are not included.
+Checked: 2026-12-27 https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/acts_and_rules/Drugs%20and%20Cosmetics%20Act,%201940.pdf
 
 ## Rule 158B: Licensing Criteria for ASU Drugs
+Official: Drugs Rules 1945, Rule 158B
 Law: Drugs Rules 1945
-1. **Classical Drugs**: Formulated strictly according to First Schedule texts.
-   - *Evidence Required*: Proof of authoritative textual reference. No safety/efficacy trial data required.
-2. **Patent & Proprietary (P&P) Formulation Categories**:
-   - *Same Ingredients, New Ratio/Form*: Requires published safety data and pilot trial for indications.
-   - *New ASU Formulation*: Requires acute oral toxicity study reports and documented clinical trial efficacy evidence prior to state SLA license approval.
-3. **Traceability (Rule 158B Sub-rule VII updates)**:
-   - Mandatory Specific Product Code (S.P.C.) format on labels linking state code, license type (D/E), and unique batch registration.
+What an applicant must show depends on the kind of medicine:
+- Classical medicine for its textual use: published literature. A safety study and proof of effectiveness are not required.
+- Classical medicine for a new use: proof of effectiveness.
+- Patent or proprietary medicine: published literature on the ingredients and a pilot study. A safety study is not required unless it contains an ingredient of Schedule E(1).
+- Any medicine with a Schedule E(1) ingredient: a safety study is also required.
+- Plant extracts: it depends on the solvent and on whether the use is new. The tables in Rule 158B list each case.
+Checked: 2026-12-27 https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.pdf

@@ -11,6 +11,7 @@ status: in_force
 # Phytopharmaceutical Drug Regulatory Architecture
 
 ## Definition (Rule 2(eb))
+Official: Drugs Rules 1945, Rule 2 (phytopharmaceutical drug)
 A "Phytopharmaceutical drug" is a purified, standardized fraction with defined minimum quantitative markers (containing not less than four bioactive or analytical marker compounds) derived from an extract of a medicinal plant part, intended for internal or external use on humans or animals for diagnosis, treatment, or prevention of disease.
 - Whole crude plant powders or simple traditional aqueous decoctions do not qualify.
 

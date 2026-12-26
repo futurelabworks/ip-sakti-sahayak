@@ -7,7 +7,7 @@ from app.evaluation import compare_search
 from app.evaluation.search_questions import QUESTIONS
 from app.main import app
 from app.rag import vector_store
-from app.rag.corpus import get_passage, load_passages
+from app.rag.corpus import get_official, get_passage, load_official, load_passages, with_official_text
 from app.rag.search import HybridSearch, merge_ranks
 from app.services import embeddings
 
@@ -52,7 +52,7 @@ def database(monkeypatch):
 
 
 def test_sync_embeds_only_what_changed(database):
-    total = len(load_passages())
+    total = len(load_passages()) + len(load_official())
     assert vector_store.sync() == {"total": total, "updated": total, "removed": 0}
     assert vector_store.sync() == {"total": total, "updated": 0, "removed": 0}
     first = next(iter(database.rows))
@@ -126,10 +126,23 @@ def test_search_questions_point_to_real_rules():
         assert get_passage(expected)["jurisdiction"] == jurisdiction, expected
 
 
-def test_comparison_report_runs(monkeypatch):
-    monkeypatch.setattr(compare_search, "embed", lambda texts, model: [[len(t), 1.0, 2.0] for t in texts])
+def test_comparison_report_runs(monkeypatch, database):
+    monkeypatch.setattr(compare_search, "embed", lambda texts: [[0.1] * 1024 for _ in texts])
     compare_search.compare.cache_clear()
     report = compare_search.compare()
     compare_search.compare.cache_clear()
     assert set(report["scores"]) == {"english", "hindi"}
     json.dumps(report)
+
+
+def test_law_text_and_its_summary_count_as_one_rule():
+    search = HybridSearch()
+    found = search.retrieve("aggregation or duplication of known properties of traditionally known component", "IN", top_k=5)
+    anchors = [p["citation_anchor"] for p in found]
+    assert anchors[0] == "Patents Act 1970, Section 3(p)" and found[0]["kind"] == "summary"
+    assert len(anchors) == len(set(anchors))
+
+
+def test_search_finds_law_text_that_has_no_summary():
+    found = HybridSearch().retrieve("opposition to the patent representation Form 7(A)", "IN", top_k=3)
+    assert "Patents Rules 2003, Rule 55" in [p["citation_anchor"] for p in found if p["kind"] == "official"]

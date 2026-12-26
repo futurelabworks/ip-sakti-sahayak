@@ -11,11 +11,16 @@ status: in_force
 # FSSAI Ayurveda Aahara Regulations, 2022
 
 ## Scope and Legal Boundary
-- Applies to food prepared in accordance with the recipes, ingredients, and processes described in the authoritative books of Ayurveda listed under Schedule A of the regulations.
-- Products cannot claim therapeutic cures or claim to diagnose or treat specific diseases (preventing collision with the Drugs and Magic Remedies Act, 1954).
+Official: FSSAI Ayurveda Aahara 2022, Regulation 2; FSSAI Ayurveda Aahara 2022, Regulation 8; FSSAI Ayurveda Aahara 2022, Regulation 9
+- Covers food prepared according to the recipes, ingredients and processes in the authoritative books of Ayurveda listed in Schedule A of the regulations.
+- Labels, presentation and advertisements cannot claim that the food prevents, treats or cures a human disease.
+- Health claims and disease risk reduction claims must follow Schedule B, which can require approval by the Food Authority.
+Checked: 2026-12-27 https://fssai.gov.in/docs/food-law/regulations/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf
 
 ## Critical Formulation Constraints
-- Prohibits the addition of synthetic vitamins, minerals, amino acids, or purified synthetic bio-actives.
-- Permissible botanicals must strictly adhere to positive list monographs.
-- Mandatory display of the official **Ayurveda Aahara logo** alongside FSSAI license numbers.
-- IP Protection is primarily restricted to Trade Marks, Packaging Trade Dress, and Proprietary Manufacturing Processes; formulation recipes are usually non-patentable under Section 3(p).
+Official: FSSAI Ayurveda Aahara 2022, Regulation 3; FSSAI Ayurveda Aahara 2022, Regulation 4; FSSAI Ayurveda Aahara 2022, Regulation 13
+- Vitamins, minerals and amino acids cannot be added. Those naturally present may be declared on the label.
+- It cannot be made or sold for infants up to 24 months of age.
+- Only the additives listed in Schedule C are allowed.
+- The front of the pack must show the words "AYURVEDA AAHARA" and the official logo, and the label must say "ONLY FOR DIETARY USE".
+Checked: 2026-12-27 https://fssai.gov.in/docs/food-law/regulations/62789a20b54bdGazette_Notification_Ayurveda_Aahara_09_05_2022.pdf

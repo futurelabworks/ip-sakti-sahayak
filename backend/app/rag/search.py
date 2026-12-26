@@ -1,25 +1,30 @@
 """Hybrid search: keyword search and BGE-M3 vector search, merged by rank.
 
 If the vector side is not set up or fails, keyword search answers alone.
+
+Both sides search our summaries and the official law text. Results are then grouped by rule: a hit on the
+law text counts for the summary that explains it, so each rule appears once.
 """
 
 import logging
 import threading
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from app.rag import vector_store
+from app.rag.corpus import get_official, get_passage
 from app.rag.retriever import StatutoryRetriever
 from app.services import embeddings
 
 logger = logging.getLogger("ip_sakti")
 RANK_CONSTANT = 60  # standard value for reciprocal rank fusion
-CANDIDATES = 10
+CANDIDATES = 30  # passages per side, before they are grouped by rule
+Rule = Tuple[str, str]  # (kind, citation anchor)
 RETRY_AFTER = 60  # seconds without vector search after a failure, so users don't wait on every question
 
 
-def merge_ranks(*rankings: List[str]) -> List[str]:
-    scores: Dict[str, float] = {}
+def merge_ranks(*rankings: List[Any]) -> List[Any]:
+    scores: Dict[Any, float] = {}
     for ranking in rankings:
         for rank, item in enumerate(ranking, start=1):
             scores[item] = scores.get(item, 0) + 1 / (RANK_CONSTANT + rank)
@@ -30,6 +35,17 @@ class HybridSearch:
     def __init__(self) -> None:
         self.keyword = StatutoryRetriever()
         self.by_id = {p["chunk_id"]: p for p in self.keyword.passages}
+        explained: Dict[str, List[str]] = {}
+        for p in self.keyword.passages:
+            for anchor in p.get("official", []):
+                explained.setdefault(anchor, []).append(p["chunk_id"])
+        # Law text explained by exactly one summary is grouped with it.
+        self.rule = {p["chunk_id"]: ("summary", p["citation_anchor"]) for p in self.keyword.passages if p["kind"] == "summary"}
+        for p in self.keyword.passages:
+            if p["kind"] == "official":
+                summaries = explained.get(p["citation_anchor"], [])
+                self.rule[p["chunk_id"]] = (self.rule[summaries[0]] if len(summaries) == 1
+                                            else ("official", p["citation_anchor"]))
         self.ready = False
         self.status = "keyword only"
         self.paused_until = 0.0
@@ -60,7 +76,10 @@ class HybridSearch:
             logger.warning("Vector search failed, using keywords: %s", error)
             return []
 
+    def rules(self, passage_ids: List[str]) -> List[Rule]:
+        return list(dict.fromkeys(self.rule[i] for i in passage_ids))
+
     def retrieve(self, query: str, jurisdiction: Optional[str] = None, top_k: int = 4) -> List[Dict[str, Any]]:
         keyword_ids = [p["chunk_id"] for p in self.keyword.retrieve(query, jurisdiction, CANDIDATES)]
-        merged = merge_ranks(keyword_ids, self._vector_ids(query, jurisdiction))
-        return [self.by_id[i] for i in merged[:top_k]]
+        merged = merge_ranks(self.rules(keyword_ids), self.rules(self._vector_ids(query, jurisdiction)))
+        return [get_passage(anchor) if kind == "summary" else get_official(anchor) for kind, anchor in merged[:top_k]]
