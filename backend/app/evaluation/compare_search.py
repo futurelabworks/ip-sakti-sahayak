@@ -9,7 +9,7 @@ from app.rag.corpus import get_passage
 from app.rag.search import CANDIDATES, HybridSearch, merge_ranks
 from app.services.embeddings import embed
 
-WEIGHTS = (0.05, 0.1, 0.25, 0.5, 1.0)
+WEIGHTS = (0.05, 0.25, 0.5, 1.0)
 
 
 @lru_cache(maxsize=1)  # one run per server start, because it calls paid services

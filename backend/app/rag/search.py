@@ -21,7 +21,7 @@ RANK_CONSTANT = 60  # standard value for reciprocal rank fusion
 CANDIDATES = 30  # passages per side, before they are grouped by rule
 # With full laws loaded, common words match many sections, so keywords count less than meaning.
 # Measured with /api/dev/compare-search.
-KEYWORD_WEIGHT = 0.25
+KEYWORD_WEIGHT = 0.1
 Rule = Tuple[str, str]  # (kind, citation anchor)
 RETRY_AFTER = 60  # seconds without vector search after a failure, so users don't wait on every question
 
