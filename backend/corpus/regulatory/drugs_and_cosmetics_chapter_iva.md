@@ -5,6 +5,7 @@ regime: Drug Regulatory & Licensing
 act_name: Drugs and Cosmetics Act, 1940 & Rules, 1945
 citation_anchor: Drugs & Cosmetics Act 1940 Chapter IV-A
 category: ASU Drug Classification & Manufacturing
+status: in_force
 ---
 
 # Drugs and Cosmetics Act, 1940 (Chapter IV-A) & Rule 158B
@@ -16,6 +17,7 @@ Medicines intended for internal or external use in the diagnosis, treatment, mit
 In relation to ASU systems, a drug that is not solely a classical text formula, but contains ingredients mentioned in the First Schedule books, manufactured according to modern or altered formulations.
 
 ## Rule 158B: Licensing Criteria for ASU Drugs
+Law: Drugs Rules 1945
 1. **Classical Drugs**: Formulated strictly according to First Schedule texts.
    - *Evidence Required*: Proof of authoritative textual reference. No safety/efficacy trial data required.
 2. **Patent & Proprietary (P&P) Formulation Categories**:

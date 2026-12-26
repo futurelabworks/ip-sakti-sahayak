@@ -6,6 +6,7 @@ act_name: The Patents Act, 1970 (as amended)
 amendment_rules: Patents Rules, 2024
 citation_anchor: Patents Act 1970
 category: Statutory Exclusion
+status: in_force
 ---
 
 # The Patents Act, 1970: Key Provisions for AYUSH Inventions
@@ -18,10 +19,12 @@ category: Statutory Exclusion
 "The mere discovery of a new form of a known substance which does not result in the enhancement of the known efficacy of that substance or the mere discovery of any new property or new use for a known substance or of the mere use of a known process, machine or apparatus unless such known process results in a new product or employs at least one new reactant."
 - *Explanation*: Salts, esters, ethers, polymorphs, metabolites, pure form, particle size, isomers, complexes, and other derivatives of known substances shall be considered to be the same substance, unless they differ significantly in properties with regard to efficacy.
 - *AYUSH Relevance*: Extracting a known active fraction (e.g., withanolides from Ashwagandha) must prove statistically significant *therapeutic enhancement* over whole-plant extract to overcome Section 3(d).
+Checked: 2026-12-26 https://ipindia.gov.in/writereaddata/portal/ev/sections/ps3.html
 
 ## Section 3(e) - Admixture Exclusion
 "A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance."
 - *AYUSH Relevance*: Combining known classical herbs (e.g., Curcumin + Piperine) is barred unless synergistic interaction (super-additive efficacy) is scientifically proven via comparative biological assays or clinical trials.
+Checked: 2026-12-26 https://ipindia.gov.in/writereaddata/portal/ev/sections/ps3.html
 
 ## Section 3(i) - Method of Treatment Bar
 "Any process for the medicinal, surgical, curative, prophylactic diagnostic, therapeutic or other treatment of human beings or any process for a similar treatment of animals to render them free of disease or to increase their economic value or that of their products."
@@ -30,3 +33,4 @@ category: Statutory Exclusion
 ## Section 3(p) - Traditional Knowledge Exclusion Bar
 "An invention which in effect, is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components."
 - *Statutory Impact*: Absolute statutory bar for classical formulations documented in First Schedule texts. Defended by the Indian Patent Office and CSIR via TKDL citations.
+Checked: 2026-12-26 https://ipindia.gov.in/writereaddata/portal/ev/sections/ps3.html

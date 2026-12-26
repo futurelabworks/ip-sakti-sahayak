@@ -5,6 +5,7 @@ regime: US Drug Market Access
 act_name: FDA Guidance for Industry: Botanical Drug Development (Dec 2016)
 citation_anchor: US FDA Botanical Guidance 2016
 category: Export Drug Approval Standards
+status: in_force
 ---
 
 # US FDA Botanical Drug Guidance

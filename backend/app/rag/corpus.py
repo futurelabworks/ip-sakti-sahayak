@@ -1,0 +1,137 @@
+"""Loads the law files in /corpus and splits them into one passage per provision.
+
+The markdown files are the only source of truth. Nothing is cached on disk, so a
+corrected file takes effect the next time the server starts.
+
+A file's front matter gives its default status, check date and source. A section
+can override them with its own lines:
+    Law: Drugs Rules 1945      (when the section belongs to a different law)
+    Status: replaced
+    Checked: 2026-12-26 https://official-source.example
+"""
+
+import re
+from functools import lru_cache
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+CORPUS_DIR = BASE_DIR / "corpus"
+
+STATUSES = {"in_force", "replaced", "not_in_force"}
+
+
+def _split_front_matter(raw: str) -> tuple[Dict[str, str], str]:
+    if not raw.startswith("---"):
+        return {}, raw
+    _, head, body = raw.split("---", 2)
+    meta = {}
+    for line in head.strip().splitlines():
+        key, sep, value = line.partition(":")
+        if sep:
+            meta[key.strip()] = value.strip()
+    return meta, body.strip()
+
+
+def _split_heading(heading: str) -> tuple[str, str]:
+    """'Section 6: Patents' and 'Section 3(p) - Bar' both become (provision, title)."""
+    parts = re.split(r":\s+|\s+-\s+", heading, maxsplit=1)
+    return parts[0].strip(), (parts[1].strip() if len(parts) > 1 else parts[0].strip())
+
+
+def _load_file(path: Path) -> List[Dict[str, Any]]:
+    meta, body = _split_front_matter(path.read_text(encoding="utf-8"))
+    passages = []
+    for block in re.split(r"^##\s+", body, flags=re.MULTILINE)[1:]:
+        heading, _, text = block.partition("\n")
+        provision, title = _split_heading(heading.strip())
+        status = meta.get("status", "in_force")
+        law = meta["citation_anchor"]
+        checked = meta.get("last_checked")
+        source_url = meta.get("source_url")
+
+        lines = []
+        for line in text.strip().splitlines():
+            if m := re.match(r"Law:\s*(.+?)\s*$", line):
+                law = m.group(1)
+            elif m := re.match(r"Status:\s*(\w+)\s*$", line):
+                status = m.group(1)
+            elif m := re.match(r"Checked:\s*(\S+)\s+(\S+)\s*$", line):
+                checked, source_url = m.groups()
+            else:
+                lines.append(line)
+
+        if status not in STATUSES:
+            raise ValueError(f"{path.name}: unknown status '{status}' in '{provision}'")
+
+        slug = re.sub(r"\W+", "_", provision).strip("_")
+        passages.append(
+            {
+                "chunk_id": f"{meta['doc_id']}_{slug}",
+                "citation_anchor": f"{law}, {provision}",
+                "provision": provision,
+                "title": title,
+                "act_name": meta["act_name"],
+                "jurisdiction": meta["jurisdiction"],
+                "regime": meta.get("regime", ""),
+                "status": status,
+                "last_checked": checked,
+                "source_url": source_url,
+                "content": "\n".join(lines).strip(),
+            }
+        )
+    return passages
+
+
+@lru_cache(maxsize=1)
+def load_passages() -> tuple:
+    passages: List[Dict[str, Any]] = []
+    for path in sorted(CORPUS_DIR.rglob("*.md")):
+        passages.extend(_load_file(path))
+    anchors = [p["citation_anchor"] for p in passages]
+    duplicates = {a for a in anchors if anchors.count(a) > 1}
+    if duplicates:
+        raise ValueError(f"Duplicate citation anchors in corpus: {duplicates}")
+    return tuple(passages)
+
+
+def get_passage(anchor: str) -> Optional[Dict[str, Any]]:
+    return next((p for p in load_passages() if p["citation_anchor"] == anchor), None)
+
+
+PROVISION_RE = re.compile(
+    r"\b(section|sec\.?|form|rule|article|art\.?)\s*"
+    r"([0-9]+[A-Za-z]{0,2}(?:\s*\([0-9A-Za-z]+\))*|I{1,3}|IV)(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+
+
+def named_provisions(text: str) -> List[str]:
+    """Provisions the user names, such as 'Section 3(p)' or 'Form III'."""
+    kinds = {"sec": "Section", "sec.": "Section", "art": "Article", "art.": "Article"}
+    found = []
+    for kind, number in PROVISION_RE.findall(text):
+        kind = kinds.get(kind.lower(), kind.capitalize())
+        number = re.sub(r"\s+", "", number)
+        number = number.upper() if re.fullmatch(r"[ivIV]+", number) else number
+        found.append(f"{kind} {number}")
+    return list(dict.fromkeys(found))
+
+
+def find_provision(name: str) -> List[Dict[str, Any]]:
+    """Exact provision first; then its parent, so 'Section 6(1A)' finds 'Section 6'."""
+
+    def matches(target: str) -> List[Dict[str, Any]]:
+        pattern = re.compile(rf"(?<!\w){re.escape(target)}(?![\w(])", re.IGNORECASE)
+        return [
+            p
+            for p in load_passages()
+            if pattern.search(p["provision"]) or pattern.search(p["title"])
+        ]
+
+    exact = matches(name)
+    if exact or "(" not in name:
+        return exact
+    parent = name.split("(")[0]
+    # Only accept the parent when its text really contains the sub-section asked for.
+    return [p for p in matches(parent) if name.lower() in p["content"].lower()]

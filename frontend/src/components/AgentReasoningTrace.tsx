@@ -6,7 +6,6 @@ import {
   ChevronUp,
   Bot,
   Scale,
-  Cpu,
   ShieldCheck,
   FileCheck2,
   Globe2,
@@ -53,95 +52,78 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
   targetAgents: propTargetAgents,
   pipeline,
 }) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const [showTraceLogs, setShowTraceLogs] = useState(false);
 
-  // Auto-expand when active
+  // Open while running, closed once the answer is shown
   useEffect(() => {
-    if (isActive) setIsOpen(true);
+    setIsOpen(isActive);
   }, [isActive]);
 
   // Merge target agents from direct props or pipeline payload
   const effectiveTargetAgents =
-    propTargetAgents || pipeline?.target_agents || ['ip_agent', 'abs_agent'];
+    propTargetAgents || pipeline?.target_agents || [];
 
   const reasoningTraces = pipeline?.reasoning_trace || [];
 
+  const productType = pipeline?.classification?.is_definitive ? pipeline.classification.category : null;
   const steps: StepStatus[] = [
     {
+      id: 'scope',
+      agent: 'Scope check',
+      action: 'Checks that the question is about Ayurveda IP or rules, and hides personal data',
+      icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />,
+    },
+    {
       id: 'classify',
-      agent: 'Product Classification Agent',
-      action: pipeline?.classification?.category
-        ? `Categorized as: ${String(pipeline.classification.category).replace('_', ' ')}`
-        : 'Classifying under Drugs & Cosmetics First Schedule (54 classical texts) or FSSAI',
+      agent: 'Product type',
+      action: productType ? `Product type: ${productType}` : 'Finds the product type when the answer depends on it',
       icon: <Bot className="w-3.5 h-3.5 text-emerald-400" />,
     },
     {
       id: 'route',
-      agent: 'Jurisdiction Router',
-      action: `Routing track: ${
-        pipeline?.routing?.selected_track ||
-        (jurisdiction === 'INT'
-          ? 'Cross-Border (WIPO GRATK 2024 / Nagoya / US FDA)'
-          : jurisdiction === 'DUAL'
-          ? 'Dual Comparison (India Domestic vs. International)'
-          : 'National Track (Patents Act 1970 / BDA 2023)')
-      }`,
-      icon: <Scale className="w-3.5 h-3.5 text-sky-400" />,
-    },
-    {
-      id: 'retrieve',
-      agent: 'Hybrid Retrieval & Knowledge Graph',
-      action: 'Traversing root Ayurvedic texts & retrieving verified statutory clauses',
-      icon: <Cpu className="w-3.5 h-3.5 text-purple-400" />,
+      agent: 'Jurisdiction',
+      action: `Rules used: ${pipeline?.routing?.selected_track || (jurisdiction === 'INT' ? 'International' : 'India')}`,
+      icon: <Scale className="w-3.5 h-3.5 text-emerald-400" />,
     },
     {
       id: 'ip_agent',
-      agent: 'IP Specialist Agent',
-      action: 'Evaluating Sec 3(p) TKDL exclusions, Sec 3(e) synergy & TM Class 5/30',
-      icon: <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />,
+      agent: 'Patent agent',
+      action: 'Checks patent exclusions and eligibility',
+      icon: <FileCheck2 className="w-3.5 h-3.5 text-emerald-400" />,
       isSubAgent: true,
     },
     {
       id: 'abs_agent',
-      agent: 'ABS & Compliance Agent',
-      action: 'Verifying Biological Diversity Act 2023 (Sec 6 NBA Form III vs Sec 7 SBB)',
-      icon: <FileCheck2 className="w-3.5 h-3.5 text-teal-400" />,
+      agent: 'Biodiversity agent',
+      action: 'Checks NBA forms, State Board notice and benefit sharing',
+      icon: <FileCheck2 className="w-3.5 h-3.5 text-emerald-400" />,
+      isSubAgent: true,
+    },
+    {
+      id: 'regulatory_agent',
+      agent: 'Licensing and advertising agent',
+      action: 'Checks licence route and disease claims',
+      icon: <FileCheck2 className="w-3.5 h-3.5 text-emerald-400" />,
       isSubAgent: true,
     },
     {
       id: 'export_agent',
-      agent: 'Export / Global Agent',
-      action: 'Assessing WIPO GRATK (2024) Art. 3 origin disclosure & US FDA Botanical IND',
-      icon: <Globe2 className="w-3.5 h-3.5 text-blue-400" />,
+      agent: 'International agent',
+      action: 'Checks WIPO, TRIPS, Nagoya and US rules',
+      icon: <Globe2 className="w-3.5 h-3.5 text-emerald-400" />,
       isSubAgent: true,
     },
     {
       id: 'synthesis',
-      agent: 'Statutory Synthesis & Guardrails',
-      action: 'Enforcing NeMo citation verification, DPDP sanitization & watermark disclaimer',
-      icon: <Sparkles className="w-3.5 h-3.5 text-amber-400" />,
+      agent: 'Answer and sources',
+      action: 'Joins the findings and attaches the source of each one',
+      icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400" />,
     },
   ];
 
-  // Map alternative node names that might be passed by API streaming
-  const isNodeComplete = (nodeId: string) => {
-    if (completedNodes.includes(nodeId)) return true;
-    if (nodeId === 'retrieve' && completedNodes.includes('dispatch')) return true;
-    if (nodeId === 'classify' && completedNodes.includes('classifier')) return true;
-    if (nodeId === 'route' && completedNodes.includes('router')) return true;
-    if (nodeId === 'synthesis' && completedNodes.includes('synthesizer')) return true;
-    return false;
-  };
-
-  const isNodeActive = (nodeId: string) => {
-    if (activeNode === nodeId) return true;
-    if (nodeId === 'retrieve' && activeNode === 'dispatch') return true;
-    if (nodeId === 'classify' && activeNode === 'classifier') return true;
-    if (nodeId === 'route' && activeNode === 'router') return true;
-    if (nodeId === 'synthesis' && activeNode === 'synthesizer') return true;
-    return false;
-  };
+  const isNodeComplete = (nodeId: string) => completedNodes.includes(nodeId);
+  const isNodeActive = (nodeId: string) => activeNode === nodeId;
 
   // If component has no data and isn't active, don't show
   if (!activeNode && completedNodes.length === 0 && !pipeline) return null;
@@ -150,9 +132,8 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
   const relevantSteps = steps.filter(
     (s) => !s.isSubAgent || effectiveTargetAgents.includes(s.id)
   );
-  const completedCount = steps.filter((s) => isNodeComplete(s.id)).length;
-  const isAllComplete = completedCount >= relevantSteps.length;
-
+  const completedCount = relevantSteps.filter((s) => isNodeComplete(s.id)).length;
+  
   return (
     <div className="w-full max-w-3xl mx-auto my-3 animate-in fade-in duration-200">
       {/* 1. Sleek Expandable Trigger Bar */}
@@ -169,8 +150,8 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
           )}
           <span className="text-slate-300 font-medium">
             {isActive
-              ? 'Executing LangGraph Multi-Agent Pipeline...'
-              : 'Verified across LangGraph specialized agents & statutory corpus'}
+              ? 'Checking...'
+              : 'How this answer was made'}
           </span>
           <span className="text-slate-500">
             {isOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -179,10 +160,10 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
 
         <div className="flex items-center gap-2">
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">
-            {effectiveTargetAgents.length} Active Agents
+            {effectiveTargetAgents.length} specialist{effectiveTargetAgents.length === 1 ? '' : 's'}
           </span>
           <span className="text-[11px] font-mono text-emerald-400/90 font-semibold">
-            {completedCount}/{relevantSteps.length} {isActive ? 'Running' : 'Done'}
+            {completedCount} of {relevantSteps.length} steps
           </span>
         </div>
       </button>
@@ -227,22 +208,22 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
                         {step.agent}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono mt-0.5">
+                    <div className="text-xs text-slate-400 mt-0.5">
                       {isBypassed
-                        ? 'Bypassed by router (out of query scope)'
+                        ? 'Not needed for this question'
                         : step.action}
                     </div>
                   </div>
                 </div>
 
                 <span className="text-[10px] font-mono shrink-0 ml-2">
-                  {isBypassed && <span className="text-slate-600 font-semibold">BYPASSED</span>}
-                  {!isBypassed && isDone && <span className="text-emerald-500 font-bold">VERIFIED</span>}
+                  {isBypassed && <span className="text-slate-600 font-semibold">SKIPPED</span>}
+                  {!isBypassed && isDone && <span className="text-emerald-500 font-bold">DONE</span>}
                   {!isBypassed && isCurrent && (
                     <span className="text-amber-400 font-bold animate-pulse">RUNNING</span>
                   )}
                   {!isBypassed && !isDone && !isCurrent && (
-                    <span className="text-slate-600">QUEUED</span>
+                    <span className="text-slate-600">NOT RUN</span>
                   )}
                 </span>
               </div>
@@ -259,7 +240,7 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
               >
                 <div className="flex items-center gap-1.5">
                   <Terminal className="w-3 h-3 text-emerald-400" />
-                  <span>State Machine Execution Trace ({reasoningTraces.length} steps)</span>
+                  <span>Step log ({reasoningTraces.length} steps)</span>
                 </div>
                 <span>{showTraceLogs ? 'Hide' : 'Inspect'}</span>
               </button>

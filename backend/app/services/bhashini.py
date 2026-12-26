@@ -71,6 +71,13 @@ PROTECTED_ENTITIES = [
     "Form I",
     "Form II",
     "Form III",
+    "Form 7",
+    "Form 8",
+    "Form 9",
+    "Form 11",
+    "Form A",
+    "Rule 170",
+    "Section 2(1)(j)",
     "Form IV",
     "NBA",
     "SBB",
@@ -108,7 +115,7 @@ class AyurvedicEntityShield:
         token_map: Dict[str, str] = {}
 
         for idx, entity in enumerate(self.entities):
-            pattern = re.compile(rf"\b{re.escape(entity)}\b", re.IGNORECASE)
+            pattern = re.compile(rf"(?<!\w){re.escape(entity)}(?!\w)", re.IGNORECASE)
             if pattern.search(masked_text):
                 token = f"__AYUR_SHIELD_{idx}__"
                 token_map[token] = entity
@@ -119,9 +126,9 @@ class AyurvedicEntityShield:
     def unmask(self, translated_text: str, token_map: Dict[str, str]) -> str:
         restored = translated_text
         for token, original in token_map.items():
-            tolerant_pattern = re.compile(
-                re.escape(token).replace(r"\_", r"[\s\_]*"), re.IGNORECASE
-            )
+            # Engines sometimes add spaces inside a token; keep the spaces around it.
+            core = re.sub(r"_+", lambda _: r"[\s_]*", token.strip("_"))
+            tolerant_pattern = re.compile(rf"(?:_\s*)*{core}(?!\d)(?:\s*_)*", re.IGNORECASE)
             restored = tolerant_pattern.sub(original, restored)
         return restored
 
@@ -136,28 +143,34 @@ class BhashiniService:
         self.user_id = os.getenv("BHASHINI_USER_ID", "")
         self.ulca_api_key = os.getenv("BHASHINI_ULCA_API_KEY", "")
         self.inference_key = os.getenv("BHASHINI_INFERENCE_KEY", "")
-        self.pipeline_id = os.getenv("BHASHINI_PIPELINE_ID", "64392f96daac500b55c543d7")
+        self.pipeline_id = os.getenv("BHASHINI_PIPELINE_ID") or "64392f96daac500b55c543d7"
         self.config_url = (
             "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline"
         )
         self.shield = AyurvedicEntityShield()
 
-    def translate(self, text: str, target_lang: str) -> str:
+    def translate(self, text: str, target_lang: str) -> Tuple[str, bool]:
+        """Returns the text and whether Bhashini really translated it."""
         if target_lang == "en" or not text.strip():
-            return text
+            return text, True
 
         # Step 1: Mask botanical and legal entities
         masked_text, token_map = self.shield.mask(text)
 
         # Step 2: Perform translation via live API or fallback
         raw_translation = self._call_bhashini_api(masked_text, target_lang)
+        if raw_translation is None:
+            return text, False
 
         # Step 3: Unmask and restore canonical nomenclature
-        return self.shield.unmask(raw_translation, token_map)
+        restored = self.shield.unmask(raw_translation, token_map)
+        if "AYUR_SHIELD" in restored:  # A legal term was damaged: do not show it.
+            return text, False
+        return restored, True
 
-    def _call_bhashini_api(self, text: str, target_lang: str) -> str:
+    def _call_bhashini_api(self, text: str, target_lang: str) -> Optional[str]:
         if not self.user_id or not self.ulca_api_key:
-            return self._local_fallback(text, target_lang)
+            return None
 
         try:
             # 1. Pipeline Config Call (Fetch active model endpoint & service ID)
@@ -186,7 +199,7 @@ class BhashiniService:
             )
 
             if cfg_res.status_code != 200:
-                return self._local_fallback(text, target_lang)
+                return None
 
             cfg_data = cfg_res.json()
             callback_url = cfg_data["pipelineInferenceAPIEndPoint"]["callbackUrl"]
@@ -226,60 +239,4 @@ class BhashiniService:
         except Exception:
             pass
 
-        return self._local_fallback(text, target_lang)
-
-    def _local_fallback(self, text: str, target_lang: str) -> str:
-        """Deterministic fallback keeping legal and clinical headers intact."""
-        if target_lang == "hi":
-            t = text
-            t = t.replace(
-                "**Product Classification:**",
-                "**उत्पाद वर्गीकरण (Product Classification):**",
-            )
-            t = t.replace(
-                "**Jurisdiction Track:**", "**अधिकार क्षेत्र (Jurisdiction Track):**"
-            )
-            t = t.replace(
-                "**Core Legal & Regulatory Posture:**",
-                "**मुख्य कानूनी और नियामक स्थिति:**",
-            )
-            t = t.replace(
-                "* **IP & Patentability:**", "* **बौद्धिक संपदा और पेटेंट पात्रता:**"
-            )
-            t = t.replace(
-                "* **Access & Benefit-Sharing (ABS):**",
-                "* **पहुंच और लाभ साझाकरण (ABS):**",
-            )
-            t = t.replace(
-                "**Statutory References & Grounded Rules:**",
-                "**सांविधिक संदर्भ और नियम:**",
-            )
-            t = t.replace(
-                "Strictly barred from product patents under",
-                "के तहत उत्पाद पेटेंट से पूर्णतः वर्जित",
-            )
-            t = t.replace(
-                "High patentability potential for novel isolation processes",
-                "नवीन पृथक्करण प्रक्रियाओं के लिए उच्च पेटेंट क्षमता",
-            )
-            return t
-        elif target_lang == "ta":
-            t = text
-            t = t.replace("**Product Classification:**", "**தயாரிப்பு வகைப்பாடு:**")
-            t = t.replace(
-                "**Core Legal & Regulatory Posture:**", "**முக்கிய சட்ட நிலை:**"
-            )
-            return t
-        return text
-
-
-if __name__ == "__main__":
-    service = BhashiniService()
-    sample_text = (
-        "Triphala Kwatha prepared as per Sharangadhara Samhita is strictly barred from product patents "
-        "under Section 3(p). Defended by TKDL prior art."
-    )
-    print("Testing Bhashini Engine...")
-    translated = service.translate(sample_text, "hi")
-    print("\nResult (Hindi):")
-    print(translated)
+        return None

@@ -12,13 +12,13 @@ export const JurisdictionSwitch: React.FC<Props> = ({ selected, onChange }) => {
   const options: { id: JurisdictionMode; label: string; icon: React.ReactNode; desc: string }[] = [
     {
       id: 'IN',
-      label: 'India Domestic',
+      label: 'India',
       icon: <Shield className="w-4 h-4" />,
       desc: 'Patents Act 1970, BDA 2023, FSSAI',
     },
     {
       id: 'INT',
-      label: 'Cross-Border',
+      label: 'International',
       icon: <Globe className="w-4 h-4" />,
       desc: 'WIPO GRATK, US FDA, Nagoya',
     },

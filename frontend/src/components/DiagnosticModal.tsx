@@ -16,45 +16,13 @@ interface Props {
   lang?: string;
 }
 
-// Canonical statutory questions used when backend provides standard diagnostic gating
-const DEFAULT_QUESTIONS: Question[] = [
-  {
-    question_id: 'q1',
-    question: 'Is this exact formulation directly drawn from a First Schedule classical text?',
-    legal_rationale: 'Classical recipes trigger Section 3(p) prior art bars via TKDL.',
-    options: [
-      'Yes, identical classical recipe (Charaka, Sharangadhara, Sahasrayogam)',
-      'No, modified ratio / modern combination',
-    ],
-  },
-  {
-    question_id: 'q2',
-    question: 'What is the physical nature of the active formulation?',
-    legal_rationale: 'Purified fractions fall under CDSCO Phytopharmaceutical Rules (Rule 122E).',
-    options: [
-      'Whole herb / Traditional aqueous extract (Kwatha, Asava, Swarasa)',
-      'Purified, standardized fraction with quantified marker compounds (HPLC/LC-MS)',
-    ],
-  },
-  {
-    question_id: 'q3',
-    question: 'What is the commercial intended use and claim of the product?',
-    legal_rationale: 'Therapeutic claims require CDSCO/AYUSH licensing; supplements fall under FSSAI.',
-    options: [
-      'Therapeutic medicine (cure, mitigation, or treatment of disease)',
-      'Nutritional supplement / Daily wellness without disease claims (Ayurveda Aahara)',
-      'Topical skin, hair, or oral hygiene (Cosmetic)',
-    ],
-  },
-];
-
 export const DiagnosticModal: React.FC<Props> = ({
   isOpen,
   questions,
   onSubmit,
   onClose,
 }) => {
-  const activeQuestions = questions && questions.length > 0 ? questions : DEFAULT_QUESTIONS;
+  const activeQuestions = questions;
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [customInput, setCustomInput] = useState('');
@@ -67,7 +35,7 @@ export const DiagnosticModal: React.FC<Props> = ({
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || activeQuestions.length === 0) return null;
 
   const currentQ = activeQuestions[currentStep];
 
@@ -105,7 +73,7 @@ export const DiagnosticModal: React.FC<Props> = ({
         <div className="px-5 py-3.5 border-b border-[#14261a] flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-            <span className="text-xs font-semibold text-slate-200 truncate">
+            <span className="text-xs font-semibold text-slate-200">
               {currentQ.question}
             </span>
           </div>
@@ -181,8 +149,8 @@ export const DiagnosticModal: React.FC<Props> = ({
         </div>
 
         {/* Statutory Impact Note */}
-        <div className="px-4 py-1.5 bg-[#080e0a]/50 text-[11px] text-slate-500 italic border-t border-[#14261a]/60">
-          *Statutory Impact: {currentQ.legal_rationale}
+        <div className="px-4 py-1.5 bg-[#080e0a]/50 text-xs text-slate-400 border-t border-[#14261a]/60">
+          Why we ask: {currentQ.legal_rationale}
         </div>
 
         {/* Footer: Custom Text Input + Skip Action */}
@@ -192,7 +160,7 @@ export const DiagnosticModal: React.FC<Props> = ({
               type="text"
               value={customInput}
               onChange={(e) => setCustomInput(e.target.value)}
-              placeholder="Or type custom specification directly..."
+              placeholder="Or type your own answer"
               className="w-full bg-transparent text-xs text-slate-200 placeholder-slate-500 outline-none"
             />
             {customInput.trim() && (

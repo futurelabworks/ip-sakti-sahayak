@@ -1,19 +1,23 @@
 ---
 doc_id: INT-WIPO-GRATK-2024
 jurisdiction: INT
-regime: International IP & Traditional Knowledge
+regime: Traditional knowledge disclosure
 act_name: WIPO Treaty on Intellectual Property, Genetic Resources and Associated Traditional Knowledge (2024)
 citation_anchor: WIPO GRATK Treaty 2024
-category: International Patent Disclosure
+category: Patent disclosure
+status: not_in_force
+source_url: https://en.wikipedia.org/wiki/WIPO_Treaty_on_Intellectual_Property,_Genetic_Resources_and_Associated_Traditional_Knowledge
+source_type: encyclopedia summary
 ---
 
-# WIPO GRATK Treaty (Adopted May 2024)
+# WIPO GRATK Treaty (adopted May 2024)
 
-## Article 3: Mandatory Patent Disclosure Obligation
-- **Article 3.1 (Genetic Resources)**: Where the claimed invention in a patent application is *based on* genetic resources, each Contracting Party shall require applicants to disclose the country of origin of the genetic resources (or source, if country of origin is unknown).
-- **Article 3.2 (Traditional Knowledge)**: Where the claimed invention in a patent application is *based on* traditional knowledge associated with genetic resources, applicants must disclose the Indigenous Peoples or local community that provided the knowledge (or source, if community is unknown).
-- **Article 3.3 (Declaration of Absence)**: If information is unknown, the applicant must submit a formal declaration to that effect.
+## Entry into force: Not binding yet
+The treaty was adopted in May 2024 but is not in force. It needs 15 parties and takes effect three months after the fifteenth. The source lists 4 parties: Albania, Malawi, Peru and Uganda. India does not appear in its list of signatories or parties.
+Checked: 2026-12-26 https://en.wikipedia.org/wiki/WIPO_Treaty_on_Intellectual_Property,_Genetic_Resources_and_Associated_Traditional_Knowledge
 
-## Article 5: Non-Revocation Safeguards
-- A granted patent cannot be revoked, invalidated, or rendered unenforceable solely on the basis of a failure to disclose, **unless fraudulent intent is proven** under applicable national patent laws.
-- Contracting Parties must provide an opportunity to rectify omissions prior to penal actions.
+## Article 3: Disclosure requirement
+Once the treaty is in force, each party must require patent applicants to disclose the country of origin or source of genetic resources on which the claimed invention is based, and the Indigenous Peoples, local community or source of associated traditional knowledge. If the information is unknown, the applicant must declare that.
+
+## Article 5: Sanctions and remedies
+Once the treaty is in force, applicants must normally get an opportunity to correct a failure to disclose. A patent cannot be revoked only for non-disclosure, except where national law provides for fraudulent intent.

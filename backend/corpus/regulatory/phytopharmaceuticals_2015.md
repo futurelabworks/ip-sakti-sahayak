@@ -5,6 +5,7 @@ regime: Phytopharmaceutical Regulation
 act_name: Drugs and Cosmetics Rules, 1945 (Amendment 2015, GSR 918(E))
 citation_anchor: CDSCO Phytopharmaceutical Guidelines 2015
 category: New Herbal Drug Pathways
+status: in_force
 ---
 
 # Phytopharmaceutical Drug Regulatory Architecture

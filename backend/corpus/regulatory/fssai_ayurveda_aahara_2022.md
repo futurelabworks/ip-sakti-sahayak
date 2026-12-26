@@ -5,6 +5,7 @@ regime: Food / Nutraceutical Compliance
 act_name: Food Safety and Standards (Ayurveda Aahara) Regulations, 2022
 citation_anchor: FSSAI Ayurveda Aahara 2022
 category: Non-Medicinal Food Supplements
+status: in_force
 ---
 
 # FSSAI Ayurveda Aahara Regulations, 2022
