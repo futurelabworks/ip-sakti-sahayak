@@ -62,6 +62,6 @@ def test_official_links_only():
     spec = importlib.util.spec_from_file_location("download_laws", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    official = (".gov.in/", ".nic.in/", "www.wipo.int/", "www.cbd.int/")
+    official = (".gov.in/", "//indiacode.gov.in/", "//fssai.gov.in/", ".nic.in/", "www.wipo.int/", "www.cbd.int/")
     assert all(url.startswith("https://") and any(o in url for o in official) for _, _, url in module.DOCUMENTS)
     assert len({name for name, _, _ in module.DOCUMENTS}) == len(module.DOCUMENTS)
