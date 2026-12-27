@@ -109,8 +109,10 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
             "duties in section 6.", f"{BD}, Section 40"))
     if wants_rate:
         out.append(finding(
-            "Benefit share on annual ex-factory sales, by turnover: nil up to ₹5 crore, 0.2% above ₹5 crore, 0.4% above "
-            "₹50 crore and 0.6% above ₹250 crore. High-value resources follow separate terms.",
+            "The benefit share is a percentage of annual ex-factory sales, and it depends on turnover. "
+            "Up to ₹5 crore, nothing is payable. Above ₹5 crore and up to ₹50 crore, the rate is 0.2%. "
+            "Above ₹50 crore and up to ₹250 crore, the rate is 0.4%. Above ₹250 crore, the rate is 0.6%. "
+            "High-value resources follow separate terms.",
             f"{AR}, Commercial use"))
         out.append(finding(
             "Above ₹1 crore turnover, an annual statement in Form A is needed even when nothing is payable.",

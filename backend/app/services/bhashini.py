@@ -111,6 +111,7 @@ SUPPORTED_LANGUAGES = {
 
 # Each works for most sentences. If a name or number is lost, the sentence is tried again with the next one.
 MARKERS = ("<{}>", "#{}", "www.t{}.in")
+SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
 PERCENTAGE = re.compile(r"\d+(?:\.\d+)?\s?%")
 
 
@@ -179,26 +180,27 @@ class BhashiniService:
         if not self.configured:
             return text, False
 
-        # Bullets and [sources] stay as they are; only the sentence between them is translated.
+        # Bullets and [sources] stay as they are. The text between them is translated sentence by sentence.
         lines = [re.match(r"^(\s*(?:•\s*)?)(.*?)(\s*\[[^\]]*\])?\s*$", line).groups("") for line in text.split("\n")]
-        done = {n: body for n, (_, body, _) in enumerate(lines) if not body}
+        sentences = list(dict.fromkeys(s for _, body, _ in lines for s in SENTENCE_END.split(body) if s))
+        done: Dict[str, str] = {}
         for marker in MARKERS:
-            waiting = [n for n in range(len(lines)) if n not in done]
+            waiting = [s for s in sentences if s not in done]
             if not waiting:
                 break
-            masked = {n: self.shield.mask(lines[n][1], marker) for n in waiting}
-            results = self._call([masked[n][0] for n in waiting], target_lang)
+            masked = [self.shield.mask(s, marker) for s in waiting]
+            results = self._call([sent for sent, _ in masked], target_lang)
             if results is None:
                 return text, False
-            for n, result in zip(waiting, results):
-                sent, names = masked[n]
+            for sentence, (sent, names), result in zip(waiting, masked, results):
                 restored = self.shield.unmask(result, names)
                 if self.shield.is_complete(self.shield.unmask(sent, names), restored, names):
-                    done[n] = restored
-        if len(done) < len(lines):
+                    done[sentence] = restored
+        if len(done) < len(sentences):
             logger.warning("Bhashini lost a legal name or a number, so the answer stays in English")
             return text, False
-        return "\n".join(f"{start}{done[n]}{sources}" for n, (start, _, sources) in enumerate(lines)), True
+        return "\n".join(start + " ".join(done[s] for s in SENTENCE_END.split(body) if s) + sources
+                         for start, body, sources in lines), True
 
     def _call(self, sentences: List[str], target_lang: str) -> Optional[List[str]]:
         try:

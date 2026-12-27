@@ -52,6 +52,12 @@ export const AnswerPanel: React.FC<Props> = ({ result, translated, onInspect, on
     </button>
   );
 
+  const translationNote = translated && (
+    <p className="p-3 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sm text-sky-100">
+      Machine translation by Bhashini. It can contain mistakes. The English answer and the text of the law are the reference.
+    </p>
+  );
+
   if (result.refusal) {
     return (
       <div role="status" className="w-full max-w-3xl mx-auto p-6 rounded-2xl bg-[#14110a] border border-amber-500/30 space-y-4">
@@ -68,6 +74,7 @@ export const AnswerPanel: React.FC<Props> = ({ result, translated, onInspect, on
             ))}
           </div>
         </div>
+        {translationNote}
         {result.escalate_to_human && summaryButton}
       </div>
     );
@@ -84,6 +91,8 @@ export const AnswerPanel: React.FC<Props> = ({ result, translated, onInspect, on
         </div>
         {result.escalate_to_human && summaryButton}
       </div>
+
+      {translationNote}
 
       {(['IN', 'INT'] as const).map((side) => {
         const text = translated?.[side] ?? result.sections[side];
