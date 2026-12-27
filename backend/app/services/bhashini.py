@@ -1,6 +1,7 @@
 import logging
 import os
 import re
+import unicodedata
 import requests
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
@@ -108,33 +109,44 @@ SUPPORTED_LANGUAGES = {
 }
 
 
+PERCENTAGE = re.compile(r"\d+(?:\.\d+)?\s?%")
+
+
+def numbers(text: str) -> set:
+    """All numbers in a text. Digits of Indian scripts count as the same numbers."""
+    plain = "".join(str(unicodedata.digit(c)) if c.isdigit() else c for c in text)
+    return set(re.findall(r"\d+(?:\.\d+)?", plain))
+
+
 class AyurvedicEntityShield:
-    """Protects classical Sanskrit and statutory terminology from machine translation corruption."""
+    """Swaps legal names, herb names and percentages for markers such as <3>, which Bhashini leaves unchanged."""
 
     def __init__(self, entities: List[str] = PROTECTED_ENTITIES):
         self.entities = sorted(entities, key=len, reverse=True)
+        self.patterns = [re.compile(rf"(?<!\w){re.escape(e)}(?!\w)", re.IGNORECASE) for e in self.entities]
 
     def mask(self, text: str) -> Tuple[str, Dict[str, str]]:
-        masked_text = text
-        token_map: Dict[str, str] = {}
+        names: Dict[str, str] = {}
+        for entity, pattern in zip(self.entities, self.patterns):
+            if pattern.search(text):
+                token = f"<{len(names) + 1}>"
+                names[token] = entity
+                text = pattern.sub(token, text)
 
-        for idx, entity in enumerate(self.entities):
-            pattern = re.compile(rf"(?<!\w){re.escape(entity)}(?!\w)", re.IGNORECASE)
-            if pattern.search(masked_text):
-                token = f"__AYUR_SHIELD_{idx}__"
-                token_map[token] = entity
-                masked_text = pattern.sub(token, masked_text)
+        def percentage(match: re.Match) -> str:
+            token = f"<{len(names) + 1}>"
+            names[token] = match.group()
+            return token
 
-        return masked_text, token_map
+        return PERCENTAGE.sub(percentage, text), names
 
-    def unmask(self, translated_text: str, token_map: Dict[str, str]) -> str:
-        restored = translated_text
-        for token, original in token_map.items():
-            # Engines sometimes add spaces inside a token; keep the spaces around it.
-            core = re.sub(r"_+", lambda _: r"[\s_]*", token.strip("_"))
-            tolerant_pattern = re.compile(rf"(?:_\s*)*{core}(?!\d)(?:\s*_)*", re.IGNORECASE)
-            restored = tolerant_pattern.sub(original, restored)
-        return restored
+    def unmask(self, text: str, names: Dict[str, str]) -> str:
+        return re.sub(r"<\s*(\d+)\s*>", lambda m: names.get(f"<{m[1]}>", m[0]), text)
+
+    def is_complete(self, original: str, restored: str, names: Dict[str, str]) -> bool:
+        """True if no protected name and no number was lost or left as a marker."""
+        return ("<" not in restored and all(name in restored for name in names.values())
+                and numbers(original) <= numbers(restored))
 
 
 class BhashiniService:
@@ -176,8 +188,8 @@ class BhashiniService:
             body = translated.get(n, "")
             names = masked[n][1]
             restored = self.shield.unmask(body, names)
-            if "SHIELD" in restored.upper() or any(name not in restored for name in names.values()):
-                logger.warning("Bhashini damaged a legal term, so the answer stays in English")
+            if not self.shield.is_complete(self.shield.unmask(*masked[n]), restored, names):
+                logger.warning("Bhashini lost a legal name or a number, so the answer stays in English")
                 return text, False
             out.append(f"{start}{restored}{sources}")
         return "\n".join(out), True

@@ -155,25 +155,6 @@ def dev_translate(lang: str = "hi"):
     return out
 
 
-@router.get("/dev/marker-test")
-def dev_marker_test():
-    """Temporary: which marker for legal names comes back unchanged from Bhashini?"""
-    _test_app_only()
-    samples = ["Register with the National Biodiversity Authority ({0}) in {1} before the patent is granted. When you commercialise the patent, seek {0} approval in {2}.",
-               "State approval before advertising ({3}) has been dropped, but the 1954 Act still applies.",
-               "Above ₹1 crore turnover, an annual statement in {4} is needed even when nothing is payable.",
-               "The rate is nil up to ₹5 crore, 0.2% above ₹5 crore and 0.6% above ₹250 crore."]
-    names = ["NBA", "Form 8", "Form 9", "Rule 170", "Form A"]
-    styles = {"current": "__AYUR_SHIELD_{n}__", "plain": None, "code": "X{n}Z", "url": "www.t{n}.in", "email": "t{n}@x.in",
-              "bracket": "<{n}>", "hash": "#{n}", "number": "9900{n}"}
-    out = {}
-    for lang in ("hi", "ta", "bn"):
-        for style, mark in styles.items():
-            fill = [mark.format(n=n) if mark else name for n, name in enumerate(names)]
-            out[f"{lang} {style}"] = bhashini_service._call([s.format(*fill) for s in samples], lang)
-    return out
-
-
 @router.post("/analyze", response_model=AnalysisResponse)
 def analyze_formulation(payload: AnalysisRequest):
     try:

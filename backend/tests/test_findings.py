@@ -96,10 +96,10 @@ def test_search_finds_the_right_passage_first(query, jurisdiction, expected):
 
 def test_legal_terms_survive_translation():
     shield = AyurvedicEntityShield()
-    text = "Barred under Section 3(p) of the Act. File Form 8 for Ashwagandha."
-    masked, tokens = shield.mask(text)
-    assert "Section 3(p)" not in masked and "Form 8" not in masked
-    assert shield.unmask(masked.replace("SHIELD_", "SHIELD _ "), tokens) == text
+    text = "Barred under Section 3(p) of the Act. File Form 8 for Ashwagandha. The rate is 0.2%."
+    masked, names = shield.mask(text)
+    assert not any(word in masked for word in ("Section 3(p)", "Form 8", "Ashwagandha", "0.2%"))
+    assert shield.unmask(masked.replace("<1>", "< 1 >"), names) == text
 
 
 def test_missing_translation_is_reported_not_hidden():

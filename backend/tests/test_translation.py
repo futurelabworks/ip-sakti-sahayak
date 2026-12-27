@@ -41,3 +41,14 @@ def test_translation_review_page_is_hidden_on_the_live_site(monkeypatch):
     from app.main import app
     monkeypatch.delenv("DEV_TOOLS", raising=False)
     assert TestClient(app).get("/api/dev/translate").status_code == 404
+
+
+def test_a_lost_number_keeps_the_english_answer(monkeypatch):
+    """Bhashini's Tamil once dropped both percentages of the benefit-sharing rate."""
+    answer = "• The rate is 0.2% above ₹5 crore and 0.6% above ₹250 crore."
+    service, _ = service_that_returns(monkeypatch, lambda s: s.replace("<2>", "%"))
+    assert service.translate(answer, "ta") == (answer, False)
+    service, _ = service_that_returns(monkeypatch, lambda s: s.replace("250", ""))
+    assert service.translate(answer, "ta") == (answer, False)
+    service, _ = service_that_returns(monkeypatch, lambda s: s.replace("250", "२५०"))
+    assert service.translate(answer, "hi")[1]
