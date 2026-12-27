@@ -27,7 +27,8 @@ Rules:
 - Each point needs proof: the source number and an exact quote from that source (8 to 60 words, copied letter by letter,
   one continuous passage, no "..." and nothing changed). Together the quotes must prove the whole point. For a list, use
   one quote per item or name fewer items.
-- Start with "Yes" or "No" when the law is clear. Start with "It depends on" only when the answer really changes with a
+- If the question can be answered with yes or no, start the first point with "Yes" or "No" when the law is clear.
+  Never start another point that way. Start with "It depends on" only when the answer really changes with a
   fact that the person has not given, and name that fact.
 - If you name only some items of a list, say that the list is longer and name the section where the rest stands.
 - Tie each time limit to the same act as in the law. A limit for the examiner's report is not a limit for the whole case.
@@ -35,6 +36,7 @@ Rules:
 - Keep the strength of the law. "May" is not "must". "Up to six months" is not "six months". Keep every condition and exception.
 - Never use your own knowledge. If the sources do not answer a part of the question, say which part in "not_answered".
 - If a source is marked "not in force" or "replaced", say so and do not present it as a current rule.
+- For something that is forbidden write "must not" or "cannot", never "may not", because "may not" is often translated wrongly.
 - Do not promise a result. Say "may qualify", not "you will get a patent".
 - If the question does not fit the sources at all, return no points."""
 
@@ -126,6 +128,17 @@ def _clean(text: str) -> str:
     return re.sub(r"\s*\[\d+\]", "", text).replace("[", "(").replace("]", ")").replace("\n", " ").strip()
 
 
+OPEN_QUESTION = re.compile(r"^\s*(what|which|who|when|where|why|how)\b", re.IGNORECASE)
+
+
+def _tidy(text: str, question: str, order: int) -> str:
+    """Fixes two habits of the model that prompts do not stop: "Yes," where nobody asked yes or no, and "you may not"."""
+    text = re.sub(r"\b(you|they|he|she|companies|a person) may not\b", r"\1 must not", _clean(text), flags=re.IGNORECASE)
+    if order or OPEN_QUESTION.search(question):
+        text = re.sub(r"^yes[,.:]?\s+(\w)", lambda m: m.group(1).upper(), text, flags=re.IGNORECASE)
+    return text
+
+
 def _check(model: str, question: str, points: List[Dict[str, Any]], max_wait: float) -> Dict[int, Dict[str, Any]]:
     # Each source is sent once, because the free plan counts every repeated word.
     texts = {s["chunk_id"]: s for p in points for s in p["_texts"]}
@@ -155,7 +168,7 @@ def write(question: str, passages: List[Dict[str, Any]], reviewed_points: List[s
 
     points, removed = [], []
     for order, point in enumerate(draft["points"][:8]):
-        text, used, quotes = _clean(point["text"]), {}, []
+        text, used, quotes = _tidy(point["text"], question, order), {}, []
         for proof in point["proof"]:
             if 1 <= proof["source"] <= len(sources):
                 source = sources[proof["source"] - 1]
@@ -181,7 +194,7 @@ def write(question: str, passages: List[Dict[str, Any]], reviewed_points: List[s
                 kept.append(p)
                 continue
             removed.append({"text": p["text"], "reason": f"second model: {verdict['reason']}"[:300]})
-            corrected = _clean(verdict.get("corrected") or "")
+            corrected = _tidy(verdict.get("corrected") or "", question, p["_order"])
             if corrected and not META.search(corrected) and numbers_and_references_match(corrected, p["_texts"], question):
                 repairs.append({**p, "text": corrected})
     if repairs:

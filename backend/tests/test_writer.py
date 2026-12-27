@@ -160,3 +160,10 @@ def test_prepared_answer_hits_the_point_without_the_model(models, question, sour
     models.points = []
     result = graph.ask(question)
     assert source in result["citations"] and words in result["final_response"]
+
+
+def test_wording_that_misleads_or_translates_badly_is_changed():
+    assert writer._tidy("You may not advertise this.", "Can I?", 0) == "You must not advertise this."
+    assert writer._tidy("It may not be patentable.", "Can I?", 0) == "It may not be patentable."
+    assert writer._tidy("Yes, the rate is 0.2 %.", "What rate applies?", 0) == "The rate is 0.2%."
+    assert writer._tidy("Yes, you can.", "Can I?", 0) == "Yes, you can."

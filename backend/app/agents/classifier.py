@@ -216,6 +216,13 @@ class FormulationClassifier:
                 rationale="Query directly references classical texts, traditional galenicals (kwatha/churna), or generic Ayurvedic terminology.",
             )
 
+        if re.search(r"\b(blend(ed)?|mix(ed)?|combin(ed|e))\b.*\b(herbs?|plants?|ingredients|extracts?)\b", text, re.IGNORECASE):
+            return self._build_result(
+                category=FormulationCategory.PATENT_PROPRIETARY,
+                is_definitive=True,
+                rationale="The person mixed the ingredients, so it is a new combination and not a recipe from a classical text.",
+            )
+
         # Step 3: Ambiguous or Under-specified Query -> Trigger Clarifying Questions
         return ClassificationResult(
             category=FormulationCategory.UNCERTAIN,

@@ -23,7 +23,8 @@ Return:
 - topics: the covered topics that are needed to answer. At least one if intent is "law". Rules on making, labelling, selling
   or giving a medicine or Ayurveda Aahara (food) are "licensing".
 - depends_on_product_type: true only if the answer changes with the kind of product (classical recipe, new mixture, purified
-  extract, food, cosmetic) and the question does not say which kind. False for questions about procedure, forms, fees,
+  extract, food, cosmetic) and the question does not say which kind.
+  Herbs that the person blended, mixed or combined are a new mixture, so that is false. False for questions about procedure, forms, fees,
   opposition, deadlines, penalties or the content of a law.
 - searches: 3 short phrases in the words that a statute would use. If a foreign person or a foreign-controlled company is
   involved, say so in legal words. Example: "Our parent company is in Germany, which form?" ->
