@@ -11,32 +11,33 @@ status: in_force
 
 # The Patents Act, 1970: Key Provisions for AYUSH Inventions
 
-## Section 2(1)(j) - Definition of "Invention"
+## Section 2(1)(j) - What counts as an invention
 Official: Patents Act 1970, Section 2
-"Invention" means a new product or process involving an inventive step and capable of industrial application.
-- For Ayurvedic compounds, industrial application and novel chemical/therapeutic profile must be established beyond natural state occurrence.
+An invention is a new product or process that involves an inventive step and can be used in industry. All three conditions must be met.
 
-## Section 3(d) - Incremental Inventions & Derivatives
+## Section 3(d) - New forms of known substances
 Official: Patents Act 1970, Section 3(d)
-"The mere discovery of a new form of a known substance which does not result in the enhancement of the known efficacy of that substance or the mere discovery of any new property or new use for a known substance or of the mere use of a known process, machine or apparatus unless such known process results in a new product or employs at least one new reactant."
-- *Explanation*: Salts, esters, ethers, polymorphs, metabolites, pure form, particle size, isomers, complexes, and other derivatives of known substances shall be considered to be the same substance, unless they differ significantly in properties with regard to efficacy.
-- *AYUSH Relevance*: Extracting a known active fraction (e.g., withanolides from Ashwagandha) must prove statistically significant *therapeutic enhancement* over whole-plant extract to overcome Section 3(d).
+A new form of a known substance is not an invention unless it works significantly better than the known substance.
+- Salts, esters, isomers, pure forms, particle sizes and similar derivatives count as the same substance unless their efficacy differs significantly.
+- A new use of a known substance is not an invention. Using a known process is not one either, unless it gives a new product or uses at least one new reactant.
+- Example: for an extract of a known herb, expect to show evidence that it works better than what is already known.
 Checked: 2026-12-27 https://indiacode.gov.in/act/a49ad42b-f2dc-4ee2-9884-11ef0839798d/sections
 
-## Section 3(e) - Admixture Exclusion
+## Section 3(e) - Simple mixtures
 Official: Patents Act 1970, Section 3(e)
-"A substance obtained by a mere admixture resulting only in the aggregation of the properties of the components thereof or a process for producing such substance."
-- *AYUSH Relevance*: Combining known classical herbs (e.g., Curcumin + Piperine) is barred unless synergistic interaction (super-additive efficacy) is scientifically proven via comparative biological assays or clinical trials.
+A mixture is not an invention if it only adds up the known properties of its parts. A process for making such a mixture is not one either.
+- Example: for a blend of known herbs, expect to show evidence that the blend does more than the herbs do separately.
 Checked: 2026-12-27 https://indiacode.gov.in/act/a49ad42b-f2dc-4ee2-9884-11ef0839798d/sections
 
-## Section 3(i) - Method of Treatment Bar
+## Section 3(i) - Methods of treatment
 Official: Patents Act 1970, Section 3(i)
-"Any process for the medicinal, surgical, curative, prophylactic diagnostic, therapeutic or other treatment of human beings or any process for a similar treatment of animals to render them free of disease or to increase their economic value or that of their products."
-- *AYUSH Relevance*: Ayurvedic therapeutic administration protocols, dosage regimens, or Panchakarma therapeutic processes cannot be patented. Only product formulations or specific novel manufacturing processes are patent-eligible.
+A process for treating people is not an invention. This covers medicinal, surgical, curative, preventive, diagnostic and other treatment, and similar treatment of animals.
+- Example: a Panchakarma procedure for patients falls under this rule. A new product used in the treatment is examined separately.
 Checked: 2026-12-27 https://indiacode.gov.in/act/a49ad42b-f2dc-4ee2-9884-11ef0839798d/sections
 
-## Section 3(p) - Traditional Knowledge Exclusion Bar
+## Section 3(p) - Traditional knowledge
 Official: Patents Act 1970, Section 3(p)
-"An invention which in effect, is traditional knowledge or which is an aggregation or duplication of known properties of traditionally known component or components."
-- *Statutory Impact*: Absolute statutory bar for classical formulations documented in First Schedule texts. Defended by the Indian Patent Office and CSIR via TKDL citations.
+Something that is, in effect, traditional knowledge is not an invention. Nor is something that only collects or repeats the known properties of traditionally known components.
+- Example: a classical recipe from an old Ayurvedic text falls under this rule.
+- Patent examiners can search the Traditional Knowledge Digital Library (TKDL) for such recipes.
 Checked: 2026-12-27 https://indiacode.gov.in/act/a49ad42b-f2dc-4ee2-9884-11ef0839798d/sections

@@ -12,11 +12,10 @@ status: in_force
 
 ## Definition (Rule 2(eb))
 Official: Drugs Rules 1945, Rule 2 (phytopharmaceutical drug)
-A "Phytopharmaceutical drug" is a purified, standardized fraction with defined minimum quantitative markers (containing not less than four bioactive or analytical marker compounds) derived from an extract of a medicinal plant part, intended for internal or external use on humans or animals for diagnosis, treatment, or prevention of disease.
-- Whole crude plant powders or simple traditional aqueous decoctions do not qualify.
+A phytopharmaceutical drug is a purified and standardised fraction of an extract of a medicinal plant or its part, with at least four bioactive or phytochemical compounds that have been identified and measured. It is used to diagnose, treat or prevent a disease. Medicines given by injection are not included.
+- A plain plant powder or a simple decoction does not fit this definition.
 
 ## Licensing & Approval Gateway (Rule 122DA & 122E)
-- Regulated by the Central Drugs Standard Control Organization (CDSCO / DCGI), not state AYUSH licensing authorities.
-- Requires Phase I, II, and III clinical trials similar to synthetic New Chemical Entities (NCEs).
-- Pre-clinical data must document stability studies, chemical fingerprints (HPLC/LC-MS), and heavy metal/pesticide limits.
-- **High IP Alignment**: High patentability potential for extraction isolation methods, active marker ratios, and specific therapeutic claims.
+- The central regulator (CDSCO) handles these drugs, not the State AYUSH licensing authority.
+- They follow the new drug route, which needs clinical trials.
+- The application also needs data on stability, chemical fingerprints and limits for heavy metals and pesticides.

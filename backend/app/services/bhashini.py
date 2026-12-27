@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import requests
@@ -8,6 +9,8 @@ from dotenv import load_dotenv
 # Load credentials from backend/.env
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / ".env")
+
+logger = logging.getLogger("ip_sakti")
 
 # Canonical Ayurvedic, botanical, and statutory tokens protected from translation corruption
 PROTECTED_ENTITIES = [
@@ -141,9 +144,8 @@ class BhashiniService:
     """
 
     def __init__(self):
-        self.user_id = os.getenv("BHASHINI_USER_ID", "")
-        self.ulca_api_key = os.getenv("BHASHINI_ULCA_API_KEY", "")
-        self.inference_key = os.getenv("BHASHINI_INFERENCE_KEY", "")
+        self.user_id = os.getenv("BHASHINI_USER_ID", "").strip()
+        self.ulca_api_key = os.getenv("BHASHINI_ULCA_API_KEY", "").strip()
         self.pipeline_id = os.getenv("BHASHINI_PIPELINE_ID") or "64392f96daac500b55c543d7"
         self.config_url = (
             "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline"
@@ -200,6 +202,7 @@ class BhashiniService:
             )
 
             if cfg_res.status_code != 200:
+                logger.warning("Bhashini setup call returned HTTP %s", cfg_res.status_code)
                 return None
 
             cfg_data = cfg_res.json()
@@ -233,11 +236,13 @@ class BhashiniService:
             compute_res = requests.post(
                 callback_url, json=compute_payload, headers=compute_headers, timeout=8
             )
-            if compute_res.status_code == 200:
+            if compute_res.status_code != 200:
+                logger.warning("Bhashini translation call returned HTTP %s", compute_res.status_code)
+            else:
                 result_json = compute_res.json()
                 return result_json["pipelineResponse"][0]["output"][0]["target"]
 
-        except Exception:
-            pass
+        except Exception as error:  # the answer stays in English; never log the key or the text
+            logger.warning("Bhashini translation failed: %s", type(error).__name__)
 
         return None

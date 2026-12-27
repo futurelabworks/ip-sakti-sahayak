@@ -23,7 +23,7 @@ KEY_TEXT = [
     ("Biological Diversity Act 2002, Section 55", "fifty lakh rupees"),
     ("Biological Diversity Rules 2024, Rule 16", "Form 8"),
     ("Biological Diversity Rules 2024, Rule 19", "Form 11A"),
-    ("ABS Regulations 2025, Regulation 5", "Above 50 crore to 250 crore 0.4%"),
+    ("ABS Regulations 2025, Regulation 5", "\nAbove 50 crore to 250 crore | 0.4%"),
     ("Drugs and Magic Remedies Act 1954, Schedule", "9. Diabetes"),
     ("Drugs Rules 1945, Rule 158B", "Pilot study"),
     ("FSSAI Ayurveda Aahara 2022, Regulation 3", "No person shall add vitamins"),
@@ -65,3 +65,16 @@ def test_answers_carry_the_law_text_for_the_source_panel():
     result = ask("Can I patent classical Triphala Churna?")
     cited = next(c for c in result["retrieved_chunks"] if c["citation_anchor"] == "Patents Act 1970, Section 3(p)")
     assert "traditional knowledge" in cited["official"][0]["content"] and cited["official"][0]["as_on"] == "2026-05-05"
+
+
+def test_summaries_are_plain_text_and_tables_have_equal_columns():
+    for p in load_passages():
+        assert "*" not in p["content"], p["citation_anchor"]
+    for p in load_official():
+        block = []
+        for line in [*p["content"].split("\n"), ""]:
+            if " | " in line:
+                block.append(line.count(" | "))
+            else:
+                assert len(set(block)) <= 1 and len(block) != 1, p["chunk_id"]
+                block = []

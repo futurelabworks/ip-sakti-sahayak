@@ -389,7 +389,7 @@
   "as_on": "2024-09-01",
   "page": 179,
   "source_url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.pdf",
-  "text": "Table on page 179\n1. Category: (A) Ayurveda, Siddha and Unani drugs, given in 158B as referred in 3(a); Ingredient (S): As per text; Indication (s): As per text; Safety study: Not Required; Evidence, published literature: Required; Evidence, proof of effectiveness: Not Required\n2. Category: (B) Any change in dosage form of Ayurveda, Siddha and Unani drugs as described in section 3(a) of the Drugs and Cosmetics Act, 1940; Ingredient (S): As per text; Indication (s): As per text; Safety study: Not Required; Evidence, published literature: Required; Evidence, proof of effectiveness: Not Required\n3. Category: (C) Ayurveda, Siddha and Unani drugs referred in 3(a) to be used for new indication; Ingredient (S): As per text; Indication (s): New; Safety study: Not Required; Evidence, published literature: If Required; Evidence, proof of effectiveness: Required"
+  "text": "Table on page 179\nNo. | Category | Ingredient (S) | Indication (s) | Safety study | Evidence: published literature | Evidence: proof of effectiveness\n1. | (A) Ayurveda, Siddha and Unani drugs, given in 158B as referred in 3(a) | As per text | As per text | Not Required | Required | Not Required\n2. | (B) Any change in dosage form of Ayurveda, Siddha and Unani drugs as described in section 3(a) of the Drugs and Cosmetics Act, 1940 | As per text | As per text | Not Required | Required | Not Required\n3. | (C) Ayurveda, Siddha and Unani drugs referred in 3(a) to be used for new indication | As per text | New | Not Required | If Required | Required"
  },
  {
   "id": "official_drugs_rules_1945_rule_158b_t180",
@@ -403,7 +403,7 @@
   "as_on": "2024-09-01",
   "page": 180,
   "source_url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.pdf",
-  "text": "Table on page 180\n1. Category: Patent or Proprietary medicine; Ingredient (S): As per text; Indication (s): Textual rationale; Safety study: Not Required; Evidence, published literature: Of Ingredients; Evidence, proof of effectiveness: *Pilot study as per relevant protocol for Ayurveda, Sidha and Unani drugs.\n2. Category: Ayurveda, Siddha, Unani drug with any of the ingredients of Schedule E(l) of The Drugs and Cosmetics Act, 1940.; Ingredient (S): As per text; Indication (s): Existing; Safety study: Required; Evidence, published literature: Required; Evidence, proof of effectiveness: Required"
+  "text": "Table on page 180\nNo. | Category | Ingredient (S) | Indication (s) | Safety study | Evidence: published literature | Evidence: proof of effectiveness\n1. | Patent or Proprietary medicine | As per text | Textual rationale | Not Required | Of Ingredients | *Pilot study as per relevant protocol for Ayurveda, Sidha and Unani drugs.\n2. | Ayurveda, Siddha, Unani drug with any of the ingredients of Schedule E(l) of The Drugs and Cosmetics Act, 1940. | As per text | Existing | Required | Required | Required"
  },
  {
   "id": "official_drugs_rules_1945_rule_158b_t181",
@@ -417,7 +417,7 @@
   "as_on": "2024-09-01",
   "page": 181,
   "source_url": "https://cdsco.gov.in/opencms/resources/UploadCDSCOWeb/2022/drug_rules/Drugs%20Rules%201945_2024%2009.pdf",
-  "text": "Table on page 181\n1. Category: (A)Aqueous; Ingredient (S): As per text; Indication (s): As per text; Safety study: Not Required; Evidence, published literature: Not Required; Evidence, proof of effectiveness: Not Required\n2. Category: (Al) Aqueous; Ingredient (S): As per text; Indication (s): New indication; Safety study: Not Required; Evidence, published literature: Not Required; Evidence, proof of effectiveness: Required\n3. Category: (B) Hydro-Alcohol; Ingredient (S): As per text; Indication (s): As per text; Safety study: Not Required; Evidence, published literature: If Required; Evidence, proof of effectiveness: Not Required\n4. Category: (Bl) Hydro-Alcohol; Ingredient (S): As specified; Indication (s): New Indication**; Safety study: Required; Evidence, published literature: If Required; Evidence, proof of effectiveness: Required\n5. Category: Other than Hydro/Hydro-Alcohol; Ingredient (S): As specified; Indication (s): As specified; Safety study: Required Acute, Chronic, Mutagenicity and Teratogenicity; Evidence, published literature: If Required; Evidence, proof of effectiveness: Required"
+  "text": "Table on page 181\nNo. | Category | Ingredient (S) | Indication (s) | Safety study | Evidence: published literature | Evidence: proof of effectiveness\n1. | (A)Aqueous | As per text | As per text | Not Required | Not Required | Not Required\n2. | (Al) Aqueous | As per text | New indication | Not Required | Not Required | Required\n3. | (B) Hydro-Alcohol | As per text | As per text | Not Required | If Required | Not Required\n4. | (Bl) Hydro-Alcohol | As specified | New Indication** | Required | If Required | Required\n5. | Other than Hydro/Hydro-Alcohol | As specified | As specified | Required Acute, Chronic, Mutagenicity and Teratogenicity | If Required | Required"
  },
  {
   "id": "official_drugs_rules_1945_rule_158c_1",

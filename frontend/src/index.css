@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Dark scrollbars and form controls, to match the page. */
+:root {
+  color-scheme: dark;
+  scrollbar-color: #2f4a37 transparent;
+}

@@ -12,7 +12,8 @@ from app.rag.search import HybridSearch, merge_ranks
 from app.services import embeddings
 
 KEYS = ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN", "SUPABASE_URL", "SUPABASE_SECRET_KEY",
-        "GROQ_API_KEY", "NVIDIA_API_KEY", "DEV_TOOLS")
+        "GROQ_API_KEY", "NVIDIA_API_KEY", "DEV_TOOLS",
+        "BHASHINI_USER_ID", "BHASHINI_ULCA_API_KEY")
 
 
 @pytest.fixture(autouse=True)
@@ -117,7 +118,7 @@ def test_dev_pages_are_hidden_on_the_live_site(monkeypatch):
     assert client.get("/api/dev/compare-search").status_code == 404
     monkeypatch.setenv("DEV_TOOLS", "1")
     assert client.get("/api/dev/setup-check").json() == {
-        "cloudflare": "not set", "groq": "not set", "nvidia": "not set", "supabase": "not set"}
+        "bhashini": "not set: BHASHINI_USER_ID, BHASHINI_ULCA_API_KEY", "cloudflare": "not set", "groq": "not set", "nvidia": "not set", "supabase": "not set"}
 
 
 def test_search_questions_point_to_real_rules():

@@ -272,8 +272,9 @@ def add_tables(law: dict, path: Path, rows: list[dict]) -> list[dict]:
                     cells = [[re.sub(r"\s+", " ", c or "").strip() for c in row] for row in table]
                     if len(cells) < 4:
                         continue  # a header repeated at the page end
-                    names = [*cells[0][1:5], *(f"Evidence, {x.lower()}" for x in cells[2][5:7])]
-                    lines += [f"{row[0]} " + "; ".join(f"{n}: {v}" for n, v in zip(names, row[1:])) for row in cells[3:]]
+                    names = ["No.", *cells[0][1:5], *(f"Evidence: {x.lower()}" for x in cells[2][5:7])]
+                    rows_kept = [row for row in cells[3:] if len([c for c in row if c]) > 5]
+                    lines += [" | ".join(row) for row in [names, *rows_kept]]
                 parts.append({**parts[0], "id": f"{parts[0]['id'][:-1]}t{page}", "page": page,
                               "text": f"Table on page {page}\n" + "\n".join(lines)})
             for n, part in enumerate(parts, start=1):
@@ -293,6 +294,15 @@ def phytopharmaceutical(path: Path) -> list[dict]:
     law = next(x for x in LAWS if x["file"] == path.name)
     return entries({**law, "only": None}, [{"number": "2", "label": "Rule 2 (phytopharmaceutical drug)", "page": 3,
                                             "title": "Meaning of phytopharmaceutical drug", "text": body}])
+
+
+def tidy_rate_tables(text: str) -> str:
+    """The benefit-sharing table in the ABS Regulations: text extraction mixes its two header cells."""
+    rows = re.compile(r"\s*table\s+Sl\. Annual turnover.*?\(1\) \(2\) \(3\)\s*1\. (Up to 5 crore) (Nil) 2\. (Above 5 crore to 50 crore) (0\.2%) "
+                      r"3\. (Above 50 crore to 250 crore) (0\.4%) 4\. (Above 250 crore) (0\.6%)", re.S | re.I)
+    header = ("\nAnnual turnover of the person (in Indian rupee) | Amount payable, as a percentage of annual gross "
+              "ex-factory sale price of product excluding Government taxes")
+    return rows.sub(lambda m: header + "".join(f"\n{m[i]} | {m[i + 1]}" for i in (1, 3, 5, 7)), text)
 
 
 def apply_amendments(name: str, rows: list[dict]) -> list[dict]:
@@ -326,6 +336,8 @@ def main(source: Path, target: Path) -> None:
         rows = apply_amendments(name, job())
         if law := next((x for x in LAWS if x["file"] == name and x.get("tables")), None):
             rows = phytopharmaceutical(source / name) + add_tables(law, source / name, rows)
+        if name.startswith("abs-"):
+            rows = [{**r, "text": tidy_rate_tables(r["text"])} for r in rows]
         out = target / (Path(name).stem + ".json")
         out.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
         labels = list(dict.fromkeys(r["provision"] for r in rows))

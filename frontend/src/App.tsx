@@ -4,9 +4,10 @@ import { CitationDrawer, RetrievedChunk } from './components/CitationDrawer';
 import { DiagnosticModal } from './components/DiagnosticModal';
 import { EscalationModal } from './components/EscalationModal';
 import { AgentReasoningTrace } from './components/AgentReasoningTrace';
+import { PrivacyNote } from './components/PrivacyNote';
 import { AnswerPanel, AnalysisResult } from './components/AnswerPanel';
 import {
-  Search, Sparkles, Languages, Mic, MicOff, Loader2, Leaf, Plus, LayoutDashboard, Users, Settings, Bell,
+  Search, Sparkles, Languages, Mic, MicOff, Loader2, Leaf, Plus, LayoutDashboard, Users,
   ExternalLink, ShieldCheck, Globe, FileSearch, Landmark, FileText,
 } from 'lucide-react';
 
@@ -362,10 +363,6 @@ export default function App() {
           <div className="px-2 text-[10px] text-slate-600 leading-tight">
             Answers come only from the law files loaded in this app.
           </div>
-          <button className="flex items-center gap-2 text-xs text-slate-500 hover:text-slate-300 px-2 py-1 transition">
-            <Settings className="w-3.5 h-3.5" />
-            <span>Settings</span>
-          </button>
         </div>
       </aside>
 
@@ -394,23 +391,6 @@ export default function App() {
                 <option value="mr" className="bg-[#0a120c]">मराठी (Marathi)</option>
                 <option value="bn" className="bg-[#0a120c]">বাংলা (Bengali)</option>
               </select>
-            </div>
-
-            {/* Notification Bell */}
-            <button className="p-2 rounded-xl bg-[#101b12] border border-[#1b2d1f] text-slate-400 hover:text-slate-200 relative">
-              <Bell className="w-4 h-4" />
-              <span className="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-1.5 ring-2 ring-[#0a120c]" />
-            </button>
-
-            {/* User Badge */}
-            <div className="flex items-center gap-2 pl-2 border-l border-[#142318]">
-              <div className="w-8 h-8 rounded-xl bg-emerald-950 border border-emerald-700/60 text-emerald-400 text-xs font-bold flex items-center justify-center">
-                BS
-              </div>
-              <div className="hidden sm:block text-left">
-                <div className="text-xs font-semibold text-slate-200">Bhavishya</div>
-                <div className="text-[10px] text-slate-500">Innovator / Admin</div>
-              </div>
             </div>
           </div>
         </header>
@@ -488,6 +468,8 @@ export default function App() {
         )}
       </button>
     </div>
+
+    <PrivacyNote />
 
     {/* In-stream Clarification Stepper */}
     <DiagnosticModal

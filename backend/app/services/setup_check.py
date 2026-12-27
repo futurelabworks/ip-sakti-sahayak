@@ -7,6 +7,7 @@ import requests
 
 from app.rag import vector_store
 from app.services import embeddings
+from app.services.bhashini import BhashiniService
 
 
 def _model_list(name: str, url: str) -> Callable[[], str]:
@@ -43,7 +44,16 @@ def _supabase() -> str:
     return f"working: {len(vector_store.stored_hashes())} rules stored"
 
 
+def _bhashini() -> str:
+    missing = [n for n in ("BHASHINI_USER_ID", "BHASHINI_ULCA_API_KEY") if not os.getenv(n, "").strip()]
+    if missing:
+        return f"not set: {', '.join(missing)}"
+    text, translated = BhashiniService().translate("Please check the form before you apply.", "hi")
+    return f"working: {text}" if translated else "failed: Bhashini did not return a translation"
+
+
 CHECKS: Dict[str, Callable[[], str]] = {
+    "bhashini": _bhashini,
     "cloudflare": _cloudflare,
     "groq": _model_list("GROQ_API_KEY", "https://api.groq.com/openai/v1/models"),
     "nvidia": _nvidia,

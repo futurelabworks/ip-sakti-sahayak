@@ -31,11 +31,44 @@ interface Props {
   chunk: RetrievedChunk | null;
 }
 
+/** Shows law text, and turns lines such as "Up to 5 crore | Nil" into a table. */
+const LawBody: React.FC<{ text: string }> = ({ text }) => {
+  const blocks: { table: boolean; lines: string[] }[] = [];
+  for (const line of text.split('\n')) {
+    const table = line.includes(' | ');
+    const last = blocks[blocks.length - 1];
+    if (last?.table === table) last.lines.push(line);
+    else blocks.push({ table, lines: [line] });
+  }
+  return (
+    <>
+      {blocks.map(({ table, lines }, n) => {
+        if (!table) return <p key={n} className="whitespace-pre-wrap">{lines.join('\n')}</p>;
+        const [head, ...rows] = lines.map((line) => line.split(' | '));
+        return (
+          <div key={n} className="my-3 overflow-x-auto">
+            <table className="w-full text-xs text-left border border-slate-700">
+              <thead className="bg-slate-800 text-slate-200">
+                <tr>{head.map((cell, c) => <th key={c} className="p-2 font-semibold align-top border border-slate-700">{cell}</th>)}</tr>
+              </thead>
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={r}>{row.map((cell, c) => <td key={c} className="p-2 align-top border border-slate-700">{cell}</td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
 const LawText: React.FC<{ law: OfficialText }> = ({ law }) => (
   <div className="rounded-xl bg-slate-950 border border-emerald-900 p-4">
     <p className="text-sm font-semibold text-slate-100">{law.citation_anchor}</p>
     <p className="text-xs text-slate-400 mt-0.5">{law.title}</p>
-    <div className="mt-3 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto whitespace-pre-wrap">{law.content}</div>
+    <div className="mt-3 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto"><LawBody text={law.content} /></div>
     <p className="mt-3 text-xs text-slate-400">
       Law as on {law.as_on}.{' '}
       <a href={law.source_url} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
@@ -65,7 +98,7 @@ export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
+              aria-label="Close" className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
             >
               <X className="w-5 h-5" />
             </button>
