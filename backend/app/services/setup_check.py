@@ -45,10 +45,10 @@ def _supabase() -> str:
 
 
 def _bhashini() -> str:
-    missing = [n for n in ("BHASHINI_USER_ID", "BHASHINI_ULCA_API_KEY") if not os.getenv(n, "").strip()]
-    if missing:
-        return f"not set: {', '.join(missing)}"
-    text, translated = BhashiniService().translate("Please check the form before you apply.", "hi")
+    service = BhashiniService()
+    if not service.configured:
+        return "not set: BHASHINI_INFERENCE_KEY"
+    text, translated = service.translate("Please check the form before you apply.", "hi")
     return f"working: {text}" if translated else "failed: Bhashini did not return a translation"
 
 

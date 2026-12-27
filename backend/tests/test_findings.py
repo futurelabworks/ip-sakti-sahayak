@@ -104,5 +104,5 @@ def test_legal_terms_survive_translation():
 
 def test_missing_translation_is_reported_not_hidden():
     service = BhashiniService()
-    service.user_id = service.ulca_api_key = ""
+    service.key = ""
     assert service.translate("Hello", "hi") == ("Hello", False)

@@ -138,111 +138,67 @@ class AyurvedicEntityShield:
 
 
 class BhashiniService:
+    """Translates answers with Bhashini, India's public language service.
+
+    Uses the current method: one call with the Inference key.
+    https://bhashini-developer-portal.bhashini.co.in/docs/get-started/quick-start
     """
-    Official Bhashini ULCA / Dhruva Translation Service with
-    Ayurvedic Entity Shielding and graceful offline fallbacks.
-    """
+
+    URL = "https://dhruva-api.bhashini.gov.in/services/inference/pipeline"
+    MODEL = "ai4bharat/indictrans-v2-all-gpu--t4"
 
     def __init__(self):
-        self.user_id = os.getenv("BHASHINI_USER_ID", "").strip()
-        self.ulca_api_key = os.getenv("BHASHINI_ULCA_API_KEY", "").strip()
-        self.pipeline_id = os.getenv("BHASHINI_PIPELINE_ID") or "64392f96daac500b55c543d7"
-        self.config_url = (
-            "https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline"
-        )
+        self.key = os.getenv("BHASHINI_INFERENCE_KEY", "").strip()
         self.shield = AyurvedicEntityShield()
 
+    @property
+    def configured(self) -> bool:
+        return bool(self.key)
+
     def translate(self, text: str, target_lang: str) -> Tuple[str, bool]:
-        """Returns the text and whether Bhashini really translated it."""
+        """Returns the text and whether all of it was really translated."""
         if target_lang == "en" or not text.strip():
             return text, True
-
-        # Step 1: Mask botanical and legal entities
-        masked_text, token_map = self.shield.mask(text)
-
-        # Step 2: Perform translation via live API or fallback
-        raw_translation = self._call_bhashini_api(masked_text, target_lang)
-        if raw_translation is None:
+        if not self.configured:
             return text, False
 
-        # Step 3: Unmask and restore canonical nomenclature
-        restored = self.shield.unmask(raw_translation, token_map)
-        if "AYUR_SHIELD" in restored:  # A legal term was damaged: do not show it.
+        # Bullets and [sources] stay as they are; only the sentence between them is translated.
+        lines = [re.match(r"^(\s*(?:•\s*)?)(.*?)(\s*\[[^\]]*\])?\s*$", line).groups("") for line in text.split("\n")]
+        masked = [self.shield.mask(body) for _, body, _ in lines]
+        wanted = [n for n, (body, _) in enumerate(masked) if body]
+        results = self._call([masked[n][0] for n in wanted], target_lang)
+        if results is None:
             return text, False
-        return restored, True
 
-    def _call_bhashini_api(self, text: str, target_lang: str) -> Optional[str]:
-        if not self.user_id or not self.ulca_api_key:
-            return None
+        translated = dict(zip(wanted, results))
+        out = []
+        for n, (start, _, sources) in enumerate(lines):
+            body = translated.get(n, "")
+            names = masked[n][1]
+            restored = self.shield.unmask(body, names)
+            if "SHIELD" in restored.upper() or any(name not in restored for name in names.values()):
+                logger.warning("Bhashini damaged a legal term, so the answer stays in English")
+                return text, False
+            out.append(f"{start}{restored}{sources}")
+        return "\n".join(out), True
 
+    def _call(self, sentences: List[str], target_lang: str) -> Optional[List[str]]:
         try:
-            # 1. Pipeline Config Call (Fetch active model endpoint & service ID)
-            config_headers = {
-                "userID": self.user_id,
-                "ulcaApiKey": self.ulca_api_key,
-                "Content-Type": "application/json",
-            }
-            config_payload = {
-                "pipelineTasks": [
-                    {
-                        "taskType": "translation",
-                        "config": {
-                            "language": {
-                                "sourceLanguage": "en",
-                                "targetLanguage": target_lang,
-                            }
-                        },
-                    }
-                ],
-                "pipelineRequestConfig": {"pipelineId": self.pipeline_id},
-            }
-
-            cfg_res = requests.post(
-                self.config_url, json=config_payload, headers=config_headers, timeout=6
-            )
-
-            if cfg_res.status_code != 200:
-                logger.warning("Bhashini setup call returned HTTP %s", cfg_res.status_code)
+            response = requests.post(
+                self.URL, headers={"Accept": "*/*", "Authorization": self.key}, timeout=20,
+                json={
+                    "pipelineTasks": [{"taskType": "translation", "config": {
+                        "language": {"sourceLanguage": "en", "targetLanguage": target_lang}, "serviceId": self.MODEL}}],
+                    "inputData": {"input": [{"source": s} for s in sentences]},
+                })
+            if response.status_code != 200:
+                logger.warning("Bhashini returned HTTP %s", response.status_code)
                 return None
-
-            cfg_data = cfg_res.json()
-            callback_url = cfg_data["pipelineInferenceAPIEndPoint"]["callbackUrl"]
-            inference_auth_key = cfg_data["pipelineInferenceAPIEndPoint"][
-                "inferenceApiKey"
-            ]["value"]
-            service_id = cfg_data["pipelineResponseConfig"][0]["config"][0]["serviceId"]
-
-            # 2. Pipeline Compute Call (Inference)
-            compute_headers = {
-                "Authorization": inference_auth_key,
-                "Content-Type": "application/json",
-            }
-            compute_payload = {
-                "pipelineTasks": [
-                    {
-                        "taskType": "translation",
-                        "config": {
-                            "language": {
-                                "sourceLanguage": "en",
-                                "targetLanguage": target_lang,
-                            },
-                            "serviceId": service_id,
-                        },
-                    }
-                ],
-                "inputData": {"input": [{"source": text}]},
-            }
-
-            compute_res = requests.post(
-                callback_url, json=compute_payload, headers=compute_headers, timeout=8
-            )
-            if compute_res.status_code != 200:
-                logger.warning("Bhashini translation call returned HTTP %s", compute_res.status_code)
-            else:
-                result_json = compute_res.json()
-                return result_json["pipelineResponse"][0]["output"][0]["target"]
-
-        except Exception as error:  # the answer stays in English; never log the key or the text
-            logger.warning("Bhashini translation failed: %s", type(error).__name__)
-
-        return None
+            targets = [item["target"] for item in response.json()["pipelineResponse"][0]["output"]]
+        except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as error:
+            logger.warning("Bhashini failed: %s", type(error).__name__)  # never log the key or the text
+            return None
+        if len(targets) != len(sentences) or not all(targets):
+            logger.warning("Bhashini returned an incomplete answer")
+            return None
+        return targets

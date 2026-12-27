@@ -114,7 +114,7 @@ def health_check():
         "passages_rechecked": sum(1 for p in passages if p["last_checked"]),
         "official_passages": len(load_official()),
         "search": retriever.status,
-        "translation_configured": bool(bhashini_service.user_id and bhashini_service.ulca_api_key),
+        "translation_configured": bhashini_service.configured,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
@@ -138,6 +138,21 @@ def dev_compare_search():
         return compare()
     except (EmbeddingError, StoreError) as error:
         raise HTTPException(status_code=503, detail=str(error))
+
+
+@router.get("/dev/translate")
+def dev_translate(lang: str = "hi"):
+    """Translates real answers, so that a speaker of the language can review them."""
+    _test_app_only()
+    questions = ["Can I patent classical Triphala Churna?", "Can I advertise that my churna cures diabetes?",
+                 "What benefit sharing rate applies to an ayurvedic company with 20 crore turnover?",
+                 "I am an Indian startup. Which NBA form do I file before my herbal patent is granted?"]
+    out = []
+    for question in questions:
+        for text in ask(question)["sections"].values():
+            result, translated = bhashini_service.translate(text, lang)
+            out.append({"english": text, "result": result, "translated": translated})
+    return out
 
 
 @router.post("/analyze", response_model=AnalysisResponse)
