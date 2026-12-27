@@ -108,7 +108,7 @@ def assess(query: str) -> Dict[str, Any]:
     is_product, is_law = _any(PRODUCT, text), _any(LAW, text)
     has_business_intent = _any(BUSINESS_INTENT, text)
     provisions = named_provisions(text)
-    known = [p for p in provisions if find_provision(p)]
+    known = [p for p in provisions if find_provision(p, text)]
     unknown = [p for p in provisions if p not in known]
 
     if _any(MEDICAL, text) and not has_business_intent:

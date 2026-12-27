@@ -173,6 +173,10 @@ export default function App() {
                 setPipelineData(payload.result.pipeline);
               }
               setAnalysisResult(payload.result);
+              // Someone who asks in Hindi should read the answer in Hindi.
+              if (selectedLang === 'en' && ['hi', 'ta', 'te', 'mr', 'bn'].includes(payload.result?.question_language)) {
+                setSelectedLang(payload.result.question_language);
+              }
               setClarifyingQuestions([]);
               setActiveNode(null);
 

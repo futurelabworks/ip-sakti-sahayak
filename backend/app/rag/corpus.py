@@ -147,7 +147,7 @@ def get_passage(anchor: str) -> Optional[Dict[str, Any]]:
 
 
 PROVISION_RE = re.compile(
-    r"\b(section|sec\.?|form|rule|article|art\.?)\s*"
+    r"\b(section|sec\.?|form|rule|regulation|article|art\.?)\s*"
     r"([0-9]+[A-Za-z]{0,2}(?:\s*\([0-9A-Za-z]+\))*|I{1,3}|IV)(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
@@ -165,20 +165,48 @@ def named_provisions(text: str) -> List[str]:
     return list(dict.fromkeys(found))
 
 
-def find_provision(name: str) -> List[Dict[str, Any]]:
-    """Exact provision first; then its parent, so 'Section 6(1A)' finds 'Section 6'."""
+# How people name each law. The first match decides, so the Rules come before the Act of the same name.
+LAW_NAMES = [
+    (r"patents? rules?", "Patents Rules"), (r"patents? act", "Patents Act"),
+    (r"(biological diversity|biodiversity) rules?", "Biological Diversity Rules"),
+    (r"(biological diversity|biodiversity) act|\bbda\b", "Biological Diversity Act"),
+    (r"abs regulations?|benefit[- ]sharing regulations?", "ABS Regulations"),
+    (r"magic remedies|\b1954\b", "Drugs and Magic Remedies Act"),
+    (r"drugs (and|&) cosmetics (act|rules?)", "Drugs"), (r"drugs rules?", "Drugs Rules"),
+    (r"a+ha+ra?|fssai", "FSSAI"), (r"gratk|wipo", "WIPO"), (r"nagoya", "Nagoya"), (r"trips", "TRIPS"),
+]
+
+
+def named_law(text: str) -> Optional[str]:
+    """The law a question names, as the start of its citation: 'Section 25 of the Patents Act' -> 'Patents Act'."""
+    return next((start for pattern, start in LAW_NAMES if re.search(pattern, text, re.IGNORECASE)), None)
+
+
+def find_provision(name: str, question: str = "") -> List[Dict[str, Any]]:
+    """Our summaries first, then the full law text. If the question names a law, only that law counts.
+
+    Exact provision first; then its parent, so 'Section 6(1A)' finds 'Section 6'.
+    """
+    law = named_law(question) or ""
 
     def matches(target: str) -> List[Dict[str, Any]]:
         pattern = re.compile(rf"(?<!\w){re.escape(target)}(?![\w(])", re.IGNORECASE)
         return [
             p
             for p in load_passages()
-            if pattern.search(p["provision"]) or pattern.search(p["title"])
+            if p["citation_anchor"].startswith(law)
+            and (pattern.search(p["provision"]) or pattern.search(p["title"]))
         ]
 
-    exact = matches(name)
+    def in_law_text(target: str) -> List[Dict[str, Any]]:
+        # 'Section 3' of the Patents Act is stored clause by clause, as 'Section 3(a)', 'Section 3(b)' ...
+        return [p for anchor, p in _official_by_anchor().items() if anchor.startswith(law)
+                and re.fullmatch(rf"{re.escape(target)}(\([a-z]+\))?", p["provision"], re.IGNORECASE)]
+
+    exact = matches(name) or in_law_text(name)
     if exact or "(" not in name:
         return exact
-    parent = name.split("(")[0]
+    parent, clause = name.split("(")[0], name[name.index("("):]
     # Only accept the parent when its text really contains the sub-section asked for.
-    return [p for p in matches(parent) if name.lower() in p["content"].lower()]
+    return ([p for p in matches(parent) if name.lower() in p["content"].lower()]
+            or [p for p in in_law_text(parent) if clause.split(")")[0] + ")" in p["content"]])

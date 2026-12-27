@@ -11,7 +11,7 @@ export const PrivacyNote: React.FC = () => (
     <ul className="mt-2 ml-5 list-disc space-y-1 leading-relaxed text-slate-300">
       <li>Your question goes to our server, hosted by Render. This app does not save it.</li>
       <li>Before the search, the server tries to hide emails, phone numbers, Aadhaar and PAN numbers, and percentages. It can miss some, and it does not hide names.</li>
-      <li>The question is then sent to Cloudflare, which helps find the matching law.</li>
+      <li>The question is then sent to Cloudflare, which helps find the matching law, and to Groq, whose AI models write and check the answer.</li>
       <li>If you choose another language, the answer is sent to Bhashini for translation.</li>
       <li>If you use the microphone, your browser may send your voice to its own speech service.</li>
     </ul>

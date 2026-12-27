@@ -1,0 +1,103 @@
+"""The writer may only show a sentence that is proved by the exact words of a source."""
+
+import pytest
+
+from app.agents import graph, understand, writer
+from app.rag.corpus import get_official
+from app.services import llm
+
+PENALTY = get_official("Drugs and Magic Remedies Act 1954, Section 7")
+QUOTE = "in the case of the first conviction, with imprisonment which may extend to six months, or with fine, or with both"
+GOOD = {"text": "A first conviction can bring up to six months in prison, a fine, or both.", "proof": [{"source": 1, "quote": QUOTE}]}
+
+
+@pytest.fixture
+def models(monkeypatch):
+    """Fake models: set .points and .verdicts."""
+    class Fake:
+        points, verdicts, calls = [GOOD], {}, []
+
+        def __call__(self, model, system, user, schema, **_):
+            self.calls.append((model, user))
+            if model == llm.WRITE_MODEL:
+                return {"points": self.points, "not_answered": None}
+            if model == llm.UNDERSTAND_MODEL:
+                return self.note
+            return {"verdicts": [{"statement": n, "verdict": self.verdicts.get(n, "supported"), "reason": ""} for n in range(1, 7)]}
+
+    fake = Fake()
+    fake.calls = []
+    monkeypatch.setattr(llm, "ask_json", fake)
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    return fake
+
+
+def texts(result):
+    return [f["text"] for f in result["findings"]]
+
+
+def test_a_proved_sentence_is_kept_with_the_exact_words(models):
+    result = writer.write("Can I go to jail?", [PENALTY], [])
+    assert texts(result) == [GOOD["text"]]
+    assert result["findings"][0]["quotes"][0]["quote"] in PENALTY["content"]
+
+
+@pytest.mark.parametrize("change", [
+    {"proof": [{"source": 1, "quote": "imprisonment which may extend to ten years, or with fine"}]},  # invented quote
+    {"proof": [{"source": 9, "quote": QUOTE}]},  # source that does not exist
+    {"proof": []},
+    {"text": "A first conviction brings 12 months in prison."},  # number that is not in the law
+    {"text": "Section 99 brings up to six months in prison."},  # section that is not in the law
+])
+def test_an_unproved_sentence_is_removed(models, change):
+    models.points = [GOOD, {**GOOD, **change}]
+    result = writer.write("Can I go to jail?", [PENALTY], [])
+    assert texts(result) == [GOOD["text"]] and len(result["removed"]) == 1
+
+
+def test_the_second_model_can_remove_a_sentence(models):
+    models.points = [GOOD, {**GOOD, "text": "You will always go to prison."}]
+    models.verdicts = {2: "not_supported"}
+    assert texts(writer.write("Can I go to jail?", [PENALTY], [])) == [GOOD["text"]]
+
+
+def test_no_check_means_no_ai_answer(monkeypatch, models):
+    """If the checking model is down, unchecked sentences must never be shown."""
+    def checker_down(model, *args, **kwargs):
+        if model == llm.CHECK_MODEL:
+            raise llm.LLMError("limit")
+        return models(model, *args, **kwargs)
+
+    models.note = {"language": "en", "english": "x", "intent": "law", "topics": ["advertising"],
+                   "depends_on_product_type": False, "searches": []}
+    monkeypatch.setattr(llm, "ask_json", checker_down)
+    result = graph.ask("Can I advertise that my churna cures diabetes?")
+    assert result["evidence"]["written_by"] == "prepared" and result["citations"]
+
+
+def test_hindi_question_is_understood_and_answered(models):
+    models.note = {"language": "hi", "english": "Can I patent Triphala Churna?", "intent": "law", "topics": ["patent"],
+                   "depends_on_product_type": False, "searches": ["traditional knowledge not an invention"]}
+    models.points = []
+    result = graph.ask("क्या मैं त्रिफला चूर्ण का पेटेंट ले सकता हूँ?")
+    assert "Patents Act 1970, Section 3(p)" in result["citations"] and result["note"]["language"] == "hi"
+
+
+def test_word_rules_still_stop_a_medical_question(models):
+    models.note = {"language": "en", "english": "Which herb is best for diabetes?", "intent": "law", "topics": ["patent"],
+                   "depends_on_product_type": False, "searches": []}
+    assert graph.ask("Which herb is best for diabetes?")["refusal"]["kind"] == "medical"
+
+
+def test_source_text_stays_inside_the_free_limit():
+    many = [{**PENALTY, "chunk_id": str(n), "content": "word " * 1000} for n in range(30)]
+    assert sum(len(s["content"]) for s in writer.pick_sources(many)) <= writer.TOTAL_CHARS
+
+
+def test_error_never_contains_the_key(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "super-secret")
+    monkeypatch.setattr(llm.requests, "post", lambda *a, **k: type("R", (), {
+        "status_code": 401, "headers": {}, "json": lambda s: {"error": {"code": "invalid_api_key"}}})())
+    with pytest.raises(llm.LLMError) as error:
+        llm.ask_json(llm.WRITE_MODEL, "s", "u", understand.SCHEMA)
+    assert "super-secret" not in str(error.value)

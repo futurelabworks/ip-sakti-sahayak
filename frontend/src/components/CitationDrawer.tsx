@@ -12,6 +12,8 @@ interface OfficialText {
 export interface RetrievedChunk {
   kind: 'summary' | 'official';
   official?: OfficialText[];
+  /** The exact words that prove the answer. */
+  quotes?: string[];
   as_on?: string;
   chunk_id: string;
   citation_anchor: string;
@@ -31,8 +33,22 @@ interface Props {
   chunk: RetrievedChunk | null;
 }
 
+/** Marks the words that prove the answer. */
+const Marked: React.FC<{ text: string; quotes: string[] }> = ({ text, quotes }) => {
+  const quote = quotes.find((q) => q && text.includes(q));
+  if (!quote) return <>{text}</>;
+  const start = text.indexOf(quote);
+  return (
+    <>
+      <Marked text={text.slice(0, start)} quotes={quotes} />
+      <mark className="bg-emerald-500/25 text-emerald-50 rounded px-0.5">{quote}</mark>
+      <Marked text={text.slice(start + quote.length)} quotes={quotes} />
+    </>
+  );
+};
+
 /** Shows law text, and turns lines such as "Up to 5 crore | Nil" into a table. */
-const LawBody: React.FC<{ text: string }> = ({ text }) => {
+const LawBody: React.FC<{ text: string; quotes: string[] }> = ({ text, quotes }) => {
   const blocks: { table: boolean; lines: string[] }[] = [];
   for (const line of text.split('\n')) {
     const table = line.includes(' | ');
@@ -43,7 +59,7 @@ const LawBody: React.FC<{ text: string }> = ({ text }) => {
   return (
     <>
       {blocks.map(({ table, lines }, n) => {
-        if (!table) return <p key={n} className="whitespace-pre-wrap">{lines.join('\n')}</p>;
+        if (!table) return <p key={n} className="whitespace-pre-wrap"><Marked text={lines.join('\n')} quotes={quotes} /></p>;
         const [head, ...rows] = lines.map((line) => line.split(' | '));
         return (
           <div key={n} className="my-3 overflow-x-auto">
@@ -64,11 +80,11 @@ const LawBody: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-const LawText: React.FC<{ law: OfficialText }> = ({ law }) => (
+const LawText: React.FC<{ law: OfficialText; quotes: string[] }> = ({ law, quotes }) => (
   <div className="rounded-xl bg-slate-950 border border-emerald-900 p-4">
     <p className="text-sm font-semibold text-slate-100">{law.citation_anchor}</p>
     <p className="text-xs text-slate-400 mt-0.5">{law.title}</p>
-    <div className="mt-3 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto"><LawBody text={law.content} /></div>
+    <div className="mt-3 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto"><LawBody text={law.content} quotes={quotes} /></div>
     <p className="mt-3 text-xs text-slate-400">
       Law as on {law.as_on}.{' '}
       <a href={law.source_url} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:underline">
@@ -112,6 +128,10 @@ export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
               <h4 className="text-lg font-bold text-slate-100 mt-0.5">{chunk.citation_anchor}</h4>
             </div>
 
+            {(chunk.quotes?.length ?? 0) > 0 && (
+              <p className="text-xs text-emerald-300">The green words are the proof for this answer.</p>
+            )}
+
             <div className="flex flex-wrap gap-2">
               <span className="px-2.5 py-1 rounded-md text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
                 {chunk.jurisdiction === 'IN' ? 'India' : 'International'}
@@ -119,19 +139,19 @@ export const CitationDrawer: React.FC<Props> = ({ isOpen, onClose, chunk }) => {
               <span className={`px-2.5 py-1 rounded-md text-xs font-medium border ${status.style}`}>{status.label}</span>
             </div>
 
-            {chunk.kind === 'official' && <LawText law={{ ...chunk, as_on: chunk.as_on ?? '', source_url: chunk.source_url ?? '' }} />}
+            {chunk.kind === 'official' && <LawText law={{ ...chunk, as_on: chunk.as_on ?? '', source_url: chunk.source_url ?? '' }} quotes={chunk.quotes ?? []} />}
 
             {chunk.kind === 'summary' && <div className="mt-4">
               <span className="text-xs font-semibold text-slate-400">Our summary (not the official text):</span>
               <div className="mt-2 p-4 rounded-xl bg-slate-950 border border-slate-800 text-sm leading-relaxed text-slate-200 max-h-96 overflow-y-auto whitespace-pre-wrap">
-                {chunk.content}
+                <Marked text={chunk.content} quotes={chunk.quotes ?? []} />
               </div>
             </div>}
 
             {chunk.kind === 'summary' && (chunk.official?.length ? (
               <div className="space-y-3">
                 <span className="text-xs font-semibold text-emerald-400">Text of the law:</span>
-                {chunk.official.map((law) => <LawText key={law.citation_anchor} law={law} />)}
+                {chunk.official.map((law) => <LawText key={law.citation_anchor} law={law} quotes={chunk.quotes ?? []} />)}
               </div>
             ) : (
               <p className="text-xs text-slate-400">The law text for this rule is not in the app yet. Use the source link where one is shown.</p>

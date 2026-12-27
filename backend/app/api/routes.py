@@ -15,7 +15,8 @@ from app.agents.specialists import AGENTS
 from app.rag.corpus import load_official, load_passages
 from app.evaluation.compare_search import compare
 from app.rag.vector_store import StoreError
-from app.services import setup_check
+from app.evaluation import check_answers
+from app.services import llm, setup_check
 from app.services.bhashini import SUPPORTED_LANGUAGES, BhashiniService
 from app.services.embeddings import EmbeddingError
 
@@ -35,6 +36,7 @@ class AnalysisResponse(BaseModel):
     needs_clarification: bool
     clarifying_questions: List[Dict[str, Any]]
     refusal: Optional[Dict[str, Any]]
+    question_language: str = Field(default="en", description="Language the person wrote in")
     category: str
     jurisdiction_track: str
     active_jurisdictions: List[str]
@@ -86,6 +88,7 @@ def _present(state: Dict[str, Any]) -> Dict[str, Any]:
         needs_clarification=state.get("needs_clarification", False),
         clarifying_questions=state.get("clarifying_questions", []),
         refusal=state.get("refusal"),
+        question_language=(state.get("note") or {}).get("language", "en"),
         category=classification["category"] if known_type else "Not specified",
         jurisdiction_track=routing.get("selected_track", ""),
         active_jurisdictions=routing.get("active_jurisdictions", []),
@@ -114,6 +117,7 @@ def health_check():
         "passages_rechecked": sum(1 for p in passages if p["last_checked"]),
         "official_passages": len(load_official()),
         "search": retriever.status,
+        "answers": "AI with law check" if llm.configured() else "prepared",
         "translation_configured": bhashini_service.configured,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
@@ -138,6 +142,12 @@ def dev_compare_search():
         return compare()
     except (EmbeddingError, StoreError) as error:
         raise HTTPException(status_code=503, detail=str(error))
+
+
+@router.get("/dev/check-answers")
+def dev_check_answers(only: str = "", restart: bool = False):
+    _test_app_only()
+    return check_answers.status(only, restart)
 
 
 @router.get("/dev/translate")

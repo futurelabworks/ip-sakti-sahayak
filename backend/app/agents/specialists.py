@@ -35,7 +35,7 @@ def ip_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
     out: List[Finding] = []
     if "classical" in c:
         out.append(finding(
-            "A classical recipe taken from an authoritative text is very unlikely to get a product patent in India. "
+            "A classical recipe taken from an authoritative text has very little chance of getting a product patent in India. "
             "The Patents Act excludes inventions that are in effect traditional knowledge.", f"{PA}, Section 3(p)"))
         out.append(finding(
             "A new process may still qualify if it is new, inventive and industrially applicable. Using a known process "
@@ -109,7 +109,7 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
             "duties in section 6.", f"{BD}, Section 40"))
     if wants_rate:
         out.append(finding(
-            "The benefit share is a percentage of annual ex-factory sales, and it depends on turnover. "
+            "The benefit share is a percentage of yearly sales at the factory price, without government taxes. The percentage depends on turnover. "
             "Up to ₹5 crore, nothing is payable. Above ₹5 crore and up to ₹50 crore, the rate is 0.2%. "
             "Above ₹50 crore and up to ₹250 crore, the rate is 0.4%. Above ₹250 crore, the rate is 0.6%. "
             "High-value resources follow separate terms.",
@@ -137,7 +137,7 @@ def regulatory_agent(category: str, query: str, topics: List[str]) -> List[Findi
         out.append(finding(
             "State approval before advertising (Rule 170) has been dropped, but the 1954 Act still applies, so the risk "
             "stays with the advertiser.", f"{DR}, Rule 170"))
-        out.append(finding("A first conviction can bring up to six months in prison, a fine, or both.", f"{AD}, Penalties"))
+        out.append(finding("For a first conviction, the maximum prison term is six months. The court can order a fine instead, or both.", f"{AD}, Penalties"))
         if "aahar" in c:
             out.append(finding("Ayurveda Aahara is food, so it cannot claim to prevent, treat or cure a disease.",
                                f"{FA}, Scope and Legal Boundary"))
@@ -197,14 +197,20 @@ def international_agent(category: str, query: str, topics: List[str]) -> List[Fi
     return out
 
 
-def named_provision_findings(names: List[str], jurisdiction: str) -> List[Finding]:
-    """Shows what our file says about a provision the user named."""
+def named_provision_findings(names: List[str], jurisdiction: str, question: str = "") -> List[Finding]:
+    """Shows what our files say about a provision the user named."""
     out = []
     for name in names:
-        for p in find_provision(name):
-            if p["jurisdiction"] == jurisdiction:
+        found = [p for p in find_provision(name, question) if p["jurisdiction"] == jurisdiction]
+        for p in found[:4]:
+            if p["kind"] == "summary":
                 first = p["content"].split("\n")[0].lstrip("- ").strip().strip('"')
                 out.append(finding(f"{p['provision']} ({p['title']}): {first}", p["citation_anchor"]))
+            else:
+                words = p["content"].replace("\n", " ").replace("[", "(").replace("]", ")")
+                short = words if len(words) <= 320 else words[:320].rsplit(" ", 1)[0] + " ..."
+                out.append(finding(f"{p['citation_anchor']} ({p['title']}) says: \"{short}\" Open the source below to "
+                                   "read all of it.", p["citation_anchor"]))
     return out
 
 

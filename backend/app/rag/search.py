@@ -82,6 +82,15 @@ class HybridSearch:
     def rules(self, passage_ids: List[str]) -> List[Rule]:
         return list(dict.fromkeys(self.rule[i] for i in passage_ids))
 
+    def passages(self, queries: List[str], jurisdiction: str, top_k: int = 8) -> List[Dict[str, Any]]:
+        """The best single passages (parts of sections) for several phrasings of one question, for the answer writer."""
+        scores: Dict[str, float] = {}
+        for query in dict.fromkeys(q for q in queries if q):
+            keyword_ids = [p["chunk_id"] for p in self.keyword.retrieve(query, jurisdiction, CANDIDATES)]
+            for rank, item in enumerate(merge_ranks(keyword_ids, self._vector_ids(query, jurisdiction))[:CANDIDATES], start=1):
+                scores[item] = scores.get(item, 0) + 1 / (RANK_CONSTANT + rank)
+        return [self.by_id[i] for i in sorted(scores, key=lambda i: -scores[i])[:top_k]]
+
     def retrieve(self, query: str, jurisdiction: Optional[str] = None, top_k: int = 4) -> List[Dict[str, Any]]:
         keyword_ids = [p["chunk_id"] for p in self.keyword.retrieve(query, jurisdiction, CANDIDATES)]
         merged = merge_ranks(self.rules(keyword_ids), self.rules(self._vector_ids(query, jurisdiction)))

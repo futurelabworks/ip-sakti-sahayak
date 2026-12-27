@@ -6,18 +6,8 @@ from typing import Callable, Dict
 import requests
 
 from app.rag import vector_store
-from app.services import embeddings
+from app.services import embeddings, llm
 from app.services.bhashini import BhashiniService
-
-
-def _model_list(name: str, url: str) -> Callable[[], str]:
-    def check() -> str:
-        key = os.getenv(name, "").strip()
-        if not key:
-            return "not set"
-        response = requests.get(url, headers={"Authorization": f"Bearer {key}"}, timeout=15)
-        return "working" if response.status_code == 200 else f"failed: HTTP {response.status_code}"
-    return check
 
 
 def _nvidia() -> str:
@@ -52,10 +42,23 @@ def _bhashini() -> str:
     return f"working: {text}" if translated else "failed: Bhashini did not return a translation"
 
 
+def _groq() -> str:
+    if not llm.configured():
+        return "not set"
+    results = []
+    for model in (llm.UNDERSTAND_MODEL, llm.WRITE_MODEL, llm.CHECK_MODEL):
+        try:
+            llm.ask_json(model, "Answer in JSON.", "Is water wet?", llm.obj(yes={"type": "boolean"}), max_tokens=400)
+            results.append(f"{model} working")
+        except llm.LLMError as error:
+            results.append(f"failed: {error}")
+    return "; ".join(results)
+
+
 CHECKS: Dict[str, Callable[[], str]] = {
     "bhashini": _bhashini,
     "cloudflare": _cloudflare,
-    "groq": _model_list("GROQ_API_KEY", "https://api.groq.com/openai/v1/models"),
+    "groq": _groq,
     "nvidia": _nvidia,
     "supabase": _supabase,
 }

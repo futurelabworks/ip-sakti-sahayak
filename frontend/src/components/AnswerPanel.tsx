@@ -4,6 +4,7 @@ import { RetrievedChunk } from './CitationDrawer';
 
 export interface AnalysisResult {
   status: 'completed' | 'refused' | 'clarification_required';
+  question_language?: string;
   category: string;
   refusal: { kind: string; title: string; message: string; links: string[] } | null;
   sections: Partial<Record<'IN' | 'INT', string>>;

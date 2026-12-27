@@ -1,20 +1,30 @@
 """LangGraph flow: scope check -> classify -> route -> specialists -> answer.
 
+With a Groq key, one model reads the question first and another writes the answer (see understand.py and writer.py).
+Without a key, or when a limit is reached, the prepared findings of the specialists are the answer.
+
 A question can stop early in two ways: a refusal, or a request for product details.
 """
 
+import logging
+import os
 from typing import Any, Dict, List, Optional, TypedDict
 
 from langgraph.graph import END, StateGraph
 
 from app.agents import scope as scope_check
+from app.agents import writer
 from app.agents.classifier import FormulationClassifier
 from app.agents.router import JurisdictionRouter
 from app.agents.specialists import AGENTS, named_provision_findings
-from app.rag.corpus import find_provision, get_passage, with_official_text
+from app.agents.understand import understand
+from app.rag.corpus import find_provision, get_official, get_passage, with_official_text
 from app.rag.search import HybridSearch
 from app.rag.verifier import DPDPGuard
+from app.services import llm
 
+logger = logging.getLogger("ip_sakti")
+last_removed: List[Dict[str, str]] = []  # only filled on the test app (DEV_TOOLS=1), for the evaluation page
 guard = DPDPGuard()
 retriever = HybridSearch()
 classifier = FormulationClassifier()
@@ -27,6 +37,7 @@ class AgentState(TypedDict, total=False):
     user_query: str
     user_answers: Optional[Dict[str, str]]
     forced_jurisdiction: Optional[str]
+    note: Optional[Dict[str, Any]]  # what the first model understood
     scope: Dict[str, Any]
     refusal: Optional[Dict[str, Any]]
     classification: Dict[str, Any]
@@ -47,7 +58,7 @@ class AgentState(TypedDict, total=False):
 def new_state(query: str, answers: Optional[Dict[str, str]] = None,
               jurisdiction: Optional[str] = None) -> AgentState:
     return AgentState(
-        user_query=query, user_answers=answers, forced_jurisdiction=jurisdiction, scope={}, refusal=None,
+        user_query=query, user_answers=answers, forced_jurisdiction=jurisdiction, note=None, scope={}, refusal=None,
         classification={}, routing={}, target_agents=[], agent_outputs={}, reasoning_trace=[],
         retrieved_chunks=[], sections={}, final_response="", citations=[], evidence={},
         escalate_to_human=False, needs_clarification=False, clarifying_questions=[],
@@ -65,11 +76,32 @@ def _refusal(state: AgentState, info: Dict[str, Any], trace: str) -> Dict[str, A
     }
 
 
+def _with_note(result: Dict[str, Any], note: Dict[str, Any]) -> Dict[str, Any]:
+    """The word rules decide first. The model can rescue a fair question that they missed, and can spot a medical one."""
+    if result["decision"] == "refuse":
+        if result["kind"] in {"out_of_scope", "needs_detail"} and note["intent"] == "law" and note["topics"]:
+            return {"decision": "answer", "kind": "in_scope", "title": "", "message": "", "links": [],
+                    "topics": note["topics"], "provisions": [], "unknown_provisions": [], "not_covered": []}
+        return result
+    return {**result, "topics": result["topics"] or note["topics"]}
+
+
 def scope_node(state: AgentState) -> Dict[str, Any]:
     query, hidden = guard.sanitize(state["user_query"])
-    result = scope_check.assess(query)
     trace = [f"Privacy: hid {', '.join(hidden)}."] if hidden else []
-    base = {"user_query": query, "scope": result, "reasoning_trace": state["reasoning_trace"] + trace}
+    note = None
+    if llm.configured():
+        try:
+            note = understand(query)
+            if note["language"] != "en":
+                trace.append(f"Understood as: {note['english']}")
+                query = note["english"]
+        except llm.LLMError as error:
+            logger.warning("Question reader is off: %s", error)
+    result = scope_check.assess(query)
+    if note:
+        result = _with_note(result, note)
+    base = {"user_query": query, "note": note, "scope": result, "reasoning_trace": state["reasoning_trace"] + trace}
     if result["decision"] == "refuse":
         return {**base, **_refusal({**state, **base}, result, f"Scope check: stopped ({result['kind']}).")}
     base["reasoning_trace"] = base["reasoning_trace"] + [
@@ -84,6 +116,7 @@ def classification_node(state: AgentState) -> Dict[str, Any]:
     depends_on_type = not topics or bool(topics & {"patent", "licensing"})
     only_abroad = str(state.get("forced_jurisdiction") or "").upper() == "INT"
     needs_type = (not result.is_definitive and depends_on_type and not only_abroad
+                  and (state["note"] or {}).get("depends_on_product_type", True)
                   and not state["scope"].get("provisions") and not topics & {"biodiversity", "advertising"})
     note = result.category.value if result.is_definitive else (
         "needs product details" if needs_type else "not needed for this question")
@@ -103,7 +136,7 @@ def clarification_node(state: AgentState) -> Dict[str, Any]:
 
 
 def routing_node(state: AgentState) -> Dict[str, Any]:
-    named = sorted({p["jurisdiction"] for name in state["scope"].get("provisions", []) for p in find_provision(name)})
+    named = sorted({p["jurisdiction"] for name in state["scope"].get("provisions", []) for p in find_provision(name, state["user_query"])})
     decision = router.route(state["scope"]["topics"], named, state.get("forced_jurisdiction"))
     base = {
         "routing": decision.model_dump(mode="json"),
@@ -136,6 +169,42 @@ def _specialist(name: str):
     return node
 
 
+def _source_passages(state: AgentState, jurisdiction: str, findings: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """What the writer may use: search results first, mixed with the sources of the prepared findings."""
+    queries = [state["user_query"], *(state["note"] or {}).get("searches", [])]
+    found = retriever.passages(queries, jurisdiction, top_k=9)
+    prepared = []
+    for anchor in dict.fromkeys(s for f in findings for s in f["sources"]):
+        if passage := get_passage(anchor) or get_official(anchor):
+            prepared.append(passage)
+    mixed = []
+    for n in range(max(len(found), len(prepared))):
+        mixed += prepared[n:n + 1] + found[n:n + 1]
+    return mixed
+
+
+def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
+    """Replaces the prepared findings with checked sentences from the model, one jurisdiction at a time."""
+    info = {"written_by": "prepared", "removed": 0, "notes": []}
+    if not (llm.configured() and state["note"]):
+        return info
+    for j, prepared in by_jurisdiction.items():
+        try:
+            answer = writer.write(state["user_query"], _source_passages(state, j, prepared), [f["text"] for f in prepared])
+        except llm.LLMError as error:
+            logger.warning("Answer writer is off: %s", error)
+            continue
+        info["removed"] += len(answer["removed"])
+        if os.getenv("DEV_TOOLS") == "1":
+            last_removed[:] = answer["removed"]
+        if answer["findings"]:
+            by_jurisdiction[j] = answer["findings"]
+            info["written_by"] = "model"
+            if answer["not_answered"]:
+                info["notes"].append(f"Not answered by my law files: {answer['not_answered'].rstrip('.')}.")
+    return info
+
+
 def synthesis_node(state: AgentState) -> Dict[str, Any]:
     active = state["routing"]["active_jurisdictions"]
     by_jurisdiction: Dict[str, List[Dict[str, Any]]] = {j: [] for j in active}
@@ -143,10 +212,11 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
         by_jurisdiction[AGENTS[name][0]].extend(findings)
     for j in active:
         cited = {s for f in by_jurisdiction[j] for s in f["sources"]}
-        for f in named_provision_findings(state["scope"].get("provisions", []), j):
+        for f in named_provision_findings(state["scope"].get("provisions", []), j, state["user_query"]):
             if not set(f["sources"]) & cited:
                 by_jurisdiction[j].append(f)
 
+    written = _write_answer(state, by_jurisdiction)
     all_findings = [f for j in active for f in by_jurisdiction[j]]
     if not all_findings:
         return _refusal(state, {
@@ -158,10 +228,11 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
     anchors = list(dict.fromkeys(s for f in all_findings for s in f["sources"]))
     cited = []
     for anchor in anchors:
-        passage = get_passage(anchor)
+        passage = get_passage(anchor) or get_official(anchor)
         if passage is None:  # A finding without its source must never reach the user.
             raise LookupError(f"Finding cites a passage that is not in the corpus: {anchor}")
-        cited.append({**with_official_text(passage), "role": "cited"})
+        quotes = [q["quote"] for f in all_findings for q in f.get("quotes", []) if q["anchor"] == anchor]
+        cited.append({**with_official_text(passage), "role": "cited", "quotes": quotes})
     related = [
         {**with_official_text(p), "role": "related"}
         for j in active for p in retriever.retrieve(state["user_query"], j, top_k=3)
@@ -172,18 +243,22 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
         j: "\n".join(f"• {f['text']} [{'; '.join(f['sources'])}]" for f in by_jurisdiction[j])
         for j in active if by_jurisdiction[j]
     }
-    notes = []
+    notes = list(written["notes"])
     if state["scope"]["not_covered"]:
         notes.append(f"Not answered, because this law is not in my checked files yet: {', '.join(state['scope']['not_covered'])}.")
     if state["scope"].get("unknown_provisions"):
         notes.append(f"I could not confirm: {', '.join(state['scope']['unknown_provisions'])}.")
 
-    rechecked = sum(1 for p in cited if p["last_checked"])
+    rechecked = sum(1 for p in cited if p["last_checked"] or p["kind"] == "official")
     evidence = {
         "cited": len(cited), "rechecked": rechecked,
         "label": f"{rechecked} of {len(cited)} cited rules rechecked against a current source",
-        "notes": notes,
+        "notes": notes, "written_by": written["written_by"], "sentences_removed": written["removed"],
     }
+    if written["written_by"] == "model":
+        evidence["label"] = f"Written by AI. Each of the {len(all_findings)} points was checked against the words of its source"
+        if written["removed"]:
+            evidence["label"] += f"; {written['removed']} more could not be proved and was left out"
     titles = {"IN": "India", "INT": "International"}
     body = [f"**{titles[j]}**\n{text}" for j, text in sections.items()]
     return {

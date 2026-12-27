@@ -117,7 +117,7 @@ export const AgentReasoningTrace: React.FC<AgentReasoningTraceProps> = ({
     {
       id: 'synthesis',
       agent: 'Answer and sources',
-      action: 'Joins the findings and attaches the source of each one',
+      action: 'Writes the answer, then checks each point against the words of the law',
       icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400" />,
     },
   ];
