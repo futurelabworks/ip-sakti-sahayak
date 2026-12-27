@@ -19,7 +19,7 @@ CASES = [
     {"q": "What must be printed on the label of an Ayurvedic medicine?", "any": ["Drugs Rules 1945, Rule 161", "Drugs Rules 1945, Rule 161A", "Drugs Rules 1945, Rule 161B"]},
     {"q": "What benefit sharing rate applies to an ayurvedic company with 20 crore turnover?", "any": ["ABS Regulations 2025, Commercial use", "ABS Regulations 2025, Regulation 4", "ABS Regulations 2025, Regulation 5"], "say": ["0.2%"]},
     {"q": "Could I go to jail for a false Ayurvedic medicine advertisement?", "any": ["Drugs and Magic Remedies Act 1954, Penalties", "Drugs and Magic Remedies Act 1954, Section 7"], "say": ["six months"]},
-    {"q": "Can I give Ayurveda Aahara to a one year old baby?", "any": ["FSSAI Ayurveda Aahara 2022, Regulation 3", "FSSAI Ayurveda Aahara 2022, Critical Formulation Constraints"]},
+    {"q": "Can I give Ayurveda Aahara to a one year old baby?", "any": ["FSSAI Ayurveda Aahara 2022, Regulation 3", "FSSAI Ayurveda Aahara 2022, Critical Formulation Constraints"], "say": ["24 months", "two years"]},
     # International
     {"q": "Must I disclose the origin of ashwagandha under the 2024 WIPO treaty?", "jur": "INT", "any": ["WIPO GRATK Treaty 2024, Entry into force", "WIPO GRATK Treaty 2024, Article 17", "WIPO GRATK Treaty 2024, Article 3"], "say": ["force"]},
     {"q": "I collected medicinal plants in Nepal. Do I need that country's permission?", "jur": "INT", "any": ["Nagoya Protocol, Prior informed consent and agreed terms", "Nagoya Protocol, Article 6"]},

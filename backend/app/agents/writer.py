@@ -27,7 +27,8 @@ Rules:
 - Each point needs proof: the source number and an exact quote from that source (8 to 60 words, copied letter by letter,
   one continuous passage, no "..." and nothing changed). Together the quotes must prove the whole point. For a list, use
   one quote per item or name fewer items.
-- If a rule applies only in some cases, start with "It depends" or "Only if", not with "Yes".
+- Start with "Yes" or "No" when the law is clear. Start with "It depends on" only when the answer really changes with a
+  fact that the person has not given, and name that fact.
 - If you name only some items of a list, say that the list is longer and name the section where the rest stands.
 - Tie each time limit to the same act as in the law. A limit for the examiner's report is not a limit for the whole case.
 - Stay close to the law on who acts, with whom, by when, and under which condition. Leave out what you can't quote.
@@ -45,8 +46,8 @@ WRITE_SCHEMA = llm.obj(
     not_answered={"type": ["string", "null"]},
 )
 
-CHECK_SYSTEM = """You check legal statements against the law. For each statement you get the text of its source.
-Judge only from that text, never from your own knowledge.
+CHECK_SYSTEM = """You check legal statements against the law. Each statement names its sources, and the text of the
+sources is listed once at the top. Judge a statement only from the text of the sources it names, never from your own knowledge.
 - "supported": the text proves what the statement says. Judge the meaning, not the wording: plain words for legal words are
   fine, and a statement may be shorter than the law as long as a reader is not misled.
 - "not_supported": the text does not say it, says something else, or the statement is stronger, weaker or wider than the
@@ -69,6 +70,11 @@ STATUS = {"in_force": "in force", "replaced": "REPLACED, no longer valid", "not_
 REFERENCE = re.compile(r"\b(?:section|rule|form|regulation|article)\s+(\d+[A-Za-z]{0,2}|[IVX]+)\b", re.IGNORECASE)
 META = re.compile(r"\b(the|this) (source|source text|text|statement|provided)\b", re.IGNORECASE)  # talks about the check, not the law
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
+ONES = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+        "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
+TENS = ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
+WORDS = {w: n for n, w in enumerate(ONES, start=1)} | {w: n * 10 for n, w in enumerate(TENS, start=2)}
+NUMBER_WORD = re.compile(rf"\b(?:({'|'.join(TENS)})[- ]({'|'.join(ONES[:9])})|({'|'.join(TENS + ONES[::-1])}))\b", re.IGNORECASE)
 
 
 def find_quote(quote: str, text: str) -> Optional[str]:
@@ -87,9 +93,14 @@ def find_quote(quote: str, text: str) -> Optional[str]:
     return text[found[match.b][1]:found[match.b + match.size - 1][2]]
 
 
+def numbers_in_words(text: str) -> set:
+    """Laws write "twenty-four months" where a plain answer says "24 months"."""
+    return {str(sum(WORDS[w.lower()] for w in m.groups() if w)) for m in NUMBER_WORD.finditer(text)}
+
+
 def numbers_and_references_match(sentence: str, sources: List[Dict[str, Any]], question: str) -> bool:
     proof = " ".join(f"{s['citation_anchor']} {s['title']} {s['content']}" for s in sources)
-    known = set(NUMBER.findall(proof.replace(",", ""))) | set(NUMBER.findall(question.replace(",", "")))
+    known = set(NUMBER.findall(proof.replace(",", ""))) | set(NUMBER.findall(question.replace(",", ""))) | numbers_in_words(proof)
     if not set(NUMBER.findall(sentence.replace(",", ""))) <= known:
         return False
     in_proof = {n.upper() for n in re.findall(r"\b(\d+[A-Za-z]{0,2}|[IVX]+)\b", proof)}
@@ -116,10 +127,12 @@ def _clean(text: str) -> str:
 
 
 def _check(model: str, question: str, points: List[Dict[str, Any]], max_wait: float) -> Dict[int, Dict[str, Any]]:
-    listed = "\n\n".join(
-        f"Statement {n}: {p['text']}\nSource text:\n" + "\n".join(
-            f"({s['citation_anchor']}; {STATUS[s['status']]}) {s['content']}" for s in p["_texts"])
-        for n, p in enumerate(points, start=1))
+    # Each source is sent once, because the free plan counts every repeated word.
+    texts = {s["chunk_id"]: s for p in points for s in p["_texts"]}
+    label = {chunk_id: f"S{n}" for n, chunk_id in enumerate(texts, start=1)}
+    listed = "\n\n".join([f"[{label[i]}] ({s['citation_anchor']}; {STATUS[s['status']]}) {s['content']}" for i, s in texts.items()]
+                         + [f"Statement {n} (sources {', '.join(label[s['chunk_id']] for s in p['_texts'])}): {p['text']}"
+                            for n, p in enumerate(points, start=1)])
     result = llm.ask_json(model, CHECK_SYSTEM, f"The person asked: {question}\n\n{listed}", CHECK_SCHEMA,
                           max_tokens=2500, max_wait=max_wait)
     return {v["statement"]: v for v in result["verdicts"]}

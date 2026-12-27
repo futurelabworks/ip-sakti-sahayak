@@ -82,6 +82,10 @@ def _with_note(result: Dict[str, Any], note: Dict[str, Any]) -> Dict[str, Any]:
         if result["kind"] in {"out_of_scope", "needs_detail"} and note["intent"] == "law":
             return {"decision": "answer", "kind": "in_scope", "title": "", "message": "", "links": [],
                     "topics": note["topics"] or ["licensing"], "provisions": [], "unknown_provisions": [], "not_covered": []}
+        # "Can I send research results to Japan?" is about Indian law, although it names another country.
+        if result["kind"] == "not_covered" and result["missing"] == [scope_check.COUNTRY_RULES] and "biodiversity" in note["topics"]:
+            return {"decision": "answer", "kind": "in_scope", "title": "", "message": "", "links": [], "topics": ["biodiversity"],
+                    "provisions": [], "unknown_provisions": [], "not_covered": result["missing"]}
         return result
     return {**result, "topics": result["topics"] or note["topics"]}
 

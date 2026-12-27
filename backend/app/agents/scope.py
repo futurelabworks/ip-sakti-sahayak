@@ -55,7 +55,7 @@ TOPICS = {
     "biodiversity": [
         r"\bbiodiversity\b", r"\bbiological (diversity|resources?)\b", r"\bbenefit[- ]sharing\b", r"\b(nba|sbb|abs)\b",
         r"\bform (iii|3|7|8|9)\b", r"\bwild\b", r"\bforest\b", r"\bfarm\w*", r"\bpermission\b", r"\bsourc(e|ed|ing)\b", r"\bcultivat\w+",
-        r"\bex-factory\b", r"\bnormally traded\b",
+        r"\bex-factory\b", r"\bnormally traded\b", r"\bresearch (results?|findings|data)\b", r"\bresults? of (my|our|the) research\b",
     ],
     "advertising": [
         r"\badverti[sz]\w*", r"\bads?\b", r"\bpromot\w+", r"\bmagic remedies\b", r"\brule 170\b", r"विज्ञापन",
@@ -80,8 +80,9 @@ OTHER_COUNTRY = (
     r"\b(europ\w+|german\w*|france|french|italy|spain|netherlands|uk|united kingdom|britain|canada|australia|japan\w*|"
     r"china|chinese|singapore|malaysia|sri lanka|nepal|russia\w*|brazil|south africa|uae|dubai|saudi arabia|gulf)\b"
 )
+COUNTRY_RULES = "That country's own product rules"
 NOT_COVERED = [
-    ("That country's own product rules", [OTHER_COUNTRY, r"\bEU\b", r"\bthmpd\b", r"\bema\b"], "https://www.wipo.int"),
+    (COUNTRY_RULES, [OTHER_COUNTRY, r"\bEU\b", r"\bthmpd\b", r"\bema\b"], "https://www.wipo.int"),
     ("Trade marks", [r"\btrade ?marks?\b", r"\bbrand name\b", r"\blogo\b", r"\btm-a\b", r"ट्रेडमार्क"], "https://ipindia.gov.in"),
     ("Geographical indications", [r"\bgeographical indications?\b", r"\bgi (tag|registration)\b"], "https://ipindia.gov.in"),
     ("Industrial designs", [r"\bindustrial designs?\b", r"\bdesigns? (act|registration)\b", r"\bregister\b.*\bdesign\b", r"\bbottle (shape|design)\b"], "https://ipindia.gov.in"),
@@ -146,12 +147,13 @@ def assess(query: str) -> Dict[str, Any]:
         )
     if missing and not topics:
         names = " and ".join(name for name, _ in missing)
-        return _refuse(
+        refusal = _refuse(
             "not_covered", f"{names}: not in my checked sources yet",
             "This is a fair question, but I have not loaded and checked that law. I won't answer from memory. "
             "Please use the official site below or ask a registered IP professional.",
             list(dict.fromkeys(link for _, link in missing)),
         )
+        return {**refusal, "missing": [name for name, _ in missing]}
     return {"decision": "answer", "kind": "in_scope", "title": "", "message": "", "links": [],
             "topics": topics, "provisions": known, "unknown_provisions": unknown,
             "not_covered": [name for name, _ in missing]}

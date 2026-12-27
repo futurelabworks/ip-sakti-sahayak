@@ -134,3 +134,29 @@ def test_a_joined_quote_is_reduced_to_words_that_really_stand_in_the_law():
 def test_a_point_that_talks_about_the_source_text_is_not_shown(models):
     models.verdicts, models.corrected = {1: "not_supported"}, "The source text does not say how long the term is."
     assert not texts(writer.write("Can I go to jail?", [PENALTY], []))
+
+
+def test_a_number_written_in_words_counts_as_the_same_number():
+    law = [{"citation_anchor": "X", "title": "", "content": "infants up to the age of twenty-four months, a fee of fifty rupees"}]
+    assert writer.numbers_and_references_match("Not for infants up to 24 months. The fee is 50 rupees.", law, "")
+    assert not writer.numbers_and_references_match("Not for infants up to 36 months.", law, "")
+
+
+def test_a_source_is_sent_to_the_checker_only_once(models):
+    models.points = [GOOD, GOOD, GOOD]
+    writer.write("Can I go to jail?", [PENALTY], [])
+    checked = next(user for model, user in models.calls if model == llm.CHECK_MODEL)
+    assert checked.count(PENALTY["content"]) == 1 and "Statement 3 (sources S1)" in checked
+
+
+@pytest.mark.parametrize("question, source, words", [
+    ("I found an unknown medicinal plant in the forest. Can I patent the plant itself?", "Patents Act 1970, Section 3(j)", "No."),
+    ("Can I send my research results on neem to a university in Japan?", "Biological Diversity Act 2002, Section 20", "approval"),
+    ("Can I give Ayurveda Aahara to a one year old baby?", "FSSAI Ayurveda Aahara 2022, Critical Formulation Constraints", "24 months"),
+])
+def test_prepared_answer_hits_the_point_without_the_model(models, question, source, words):
+    models.note = {"language": "en", "english": question, "intent": "law", "topics": ["biodiversity" if "neem" in question else "licensing"],
+                   "depends_on_product_type": False, "searches": []}
+    models.points = []
+    result = graph.ask(question)
+    assert source in result["citations"] and words in result["final_response"]

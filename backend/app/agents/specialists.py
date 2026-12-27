@@ -33,6 +33,10 @@ def finding(text: str, *sources: str) -> Finding:
 def ip_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
     c = category.lower()
     out: List[Finding] = []
+    if re.search(r"\bpatent\w*\s+(on |for )?(a|the|this|that|my|an unknown|a new)\s+(\w+\s+)?(plant|seed|tree|flower|leaf|root)s?(?=\s*(itself|in whole|in india|or\b|[?.]|$))", query, re.I):
+        return [finding(
+            "No. A plant, its parts and its seeds cannot be patented in India. Finding a living thing that already exists "
+            "in nature is a discovery, not an invention.", f"{PA}, Section 3(j)", f"{PA}, Section 3(c)")]
     if "classical" in c:
         out.append(finding(
             "A classical recipe taken from an authoritative text has very little chance of getting a product patent in India. "
@@ -78,6 +82,12 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
     wants_ipr = overview or "patent" in topics or ask(r"\b(intellectual|ipr?|form)\b")
     wants_rate = ask(r"\b(benefit|share|sharing|rate|turnover|levy|percent|pay|owe)\b|%")
     wants_access = ask(r"\b(sourc\w+|wild|forest|sbb|state biodiversity|commercial\w*|sell\w*|manufactur\w*|cultivat\w+|farm\w*|permission|vaidy?a?|exempt\w*|traded)\b")
+    if ask(r"\bresearch (results?|findings|data)\b|\bresults? of (my|our|the) research\b"):
+        return [finding(
+            "Before you give results of research on an Indian biological resource to a foreign person or a foreign body, "
+            "apply to the National Biodiversity Authority for approval. This applies even if you are not paid. "
+            "Publishing a research paper is treated separately, under Central Government guidelines.",
+            f"{BD}, Section 20", f"{BD}, Section 4")]
     if not (wants_ipr or wants_rate or wants_access):
         wants_ipr = wants_access = True
 
@@ -136,6 +146,12 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
 def regulatory_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
     c = category.lower()
     out: List[Finding] = []
+    if re.search(r"\baahara?\b", query, re.I) and re.search(r"\b(bab(y|ies)|infants?|toddlers?|child|children|kids?)\b", query, re.I):
+        out.append(finding(
+            "Ayurveda Aahara cannot be made or sold for infants up to 24 months of age. This is a rule for the product, "
+            "not medical advice: ask a doctor before you give any product to a small child.",
+            f"{FA}, Critical Formulation Constraints"))
+        return out
     if "advertising" in topics:
         out.append(finding(
             "Do not advertise that a medicine cures, treats or prevents a disease on the banned list. The list includes "
