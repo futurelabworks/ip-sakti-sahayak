@@ -175,8 +175,9 @@ def _source_passages(state: AgentState, jurisdiction: str, findings: List[Dict[s
     found = retriever.passages(queries, jurisdiction, top_k=9)
     prepared = []
     for anchor in dict.fromkeys(s for f in findings for s in f["sources"]):
-        if passage := get_passage(anchor) or get_official(anchor):
-            prepared.append(passage)
+        # A long section of the law goes to the writer in its parts, so that nothing is cut off.
+        prepared += [p for p in retriever.by_id.values() if p["citation_anchor"] == anchor
+                     and (p["kind"] == "summary" or not get_passage(anchor))]
     mixed = []
     for n in range(max(len(found), len(prepared))):
         mixed += prepared[n:n + 1] + found[n:n + 1]
@@ -188,6 +189,7 @@ def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, A
     info = {"written_by": "prepared", "removed": 0, "notes": []}
     if not (llm.configured() and state["note"]):
         return info
+    last_removed.clear()
     for j, prepared in by_jurisdiction.items():
         try:
             answer = writer.write(state["user_query"], _source_passages(state, j, prepared), [f["text"] for f in prepared])
@@ -198,7 +200,16 @@ def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, A
         if os.getenv("DEV_TOOLS") == "1":
             last_removed[:] = answer["removed"]
         if answer["findings"]:
-            by_jurisdiction[j] = answer["findings"]
+            if answer["answers_directly"] or not prepared:
+                by_jurisdiction[j] = answer["findings"]
+            else:  # the main point failed the check, so the prepared answer stays first and the rest adds to it
+                known = {s for f in prepared for s in f["sources"]}
+                extra = [f for f in answer["findings"] if not set(f["sources"]) & known]
+                if not extra:
+                    continue
+                by_jurisdiction[j] = prepared + extra
+                info["written_by"] = "prepared and model"
+                continue
             info["written_by"] = "model"
             if answer["not_answered"]:
                 info["notes"].append(f"Not answered by my law files: {answer['not_answered'].rstrip('.')}.")
@@ -255,8 +266,8 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
         "label": f"{rechecked} of {len(cited)} cited rules rechecked against a current source",
         "notes": notes, "written_by": written["written_by"], "sentences_removed": written["removed"],
     }
-    if written["written_by"] == "model":
-        evidence["label"] = f"Written by AI. Each of the {len(all_findings)} points was checked against the words of its source"
+    if written["written_by"] != "prepared":
+        evidence["label"] = "Written with AI. Each point was checked against the words of its source"
         if written["removed"]:
             evidence["label"] += f"; {written['removed']} more could not be proved and was left out"
     titles = {"IN": "India", "INT": "International"}

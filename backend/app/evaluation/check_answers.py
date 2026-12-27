@@ -42,7 +42,7 @@ def _run(numbers: List[int]) -> None:
             except Exception as error:  # the page must show what failed
                 row.update(ok=False, by=f"crashed: {type(error).__name__}")
             results[:] = [r for r in results if r["n"] != n] + [row]
-            if row.get("by") == "model":
+            if row.get("by") in ("model", "prepared and model", "prepared"):
                 time.sleep(PAUSE)
     finally:
         _running = False

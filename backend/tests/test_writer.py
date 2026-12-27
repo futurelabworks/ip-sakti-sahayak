@@ -15,7 +15,7 @@ GOOD = {"text": "A first conviction can bring up to six months in prison, a fine
 def models(monkeypatch):
     """Fake models: set .points and .verdicts."""
     class Fake:
-        points, verdicts, calls = [GOOD], {}, []
+        points, verdicts, calls, corrected, second = [GOOD], {}, [], None, "supported"
 
         def __call__(self, model, system, user, schema, **_):
             self.calls.append((model, user))
@@ -23,7 +23,8 @@ def models(monkeypatch):
                 return {"points": self.points, "not_answered": None}
             if model == llm.UNDERSTAND_MODEL:
                 return self.note
-            return {"verdicts": [{"statement": n, "verdict": self.verdicts.get(n, "supported"), "reason": ""} for n in range(1, 7)]}
+            return {"verdicts": [{"statement": n, "verdict": self.verdicts.get(n, "supported") if model == llm.CHECK_MODEL else self.second,
+                                  "reason": "", "corrected": self.corrected} for n in range(1, 7)]}
 
     fake = Fake()
     fake.calls = []
@@ -101,3 +102,23 @@ def test_error_never_contains_the_key(monkeypatch):
     with pytest.raises(llm.LLMError) as error:
         llm.ask_json(llm.WRITE_MODEL, "s", "u", understand.SCHEMA)
     assert "super-secret" not in str(error.value)
+
+
+def test_a_rejected_point_can_be_reworded_but_only_if_a_third_check_agrees(models):
+    models.points = [{**GOOD, "text": "You will go to prison for six months."}]
+    models.verdicts, models.corrected = {1: "not_supported"}, "A first conviction can bring up to six months in prison."
+    result = writer.write("Can I go to jail?", [PENALTY], [])
+    assert texts(result) == [models.corrected] and result["answers_directly"] and not result["removed"]
+    models.second = "not_supported"
+    assert not texts(writer.write("Can I go to jail?", [PENALTY], []))
+    models.second, models.corrected = "supported", "A first conviction brings 12 months."  # wrong number
+    assert not texts(writer.write("Can I go to jail?", [PENALTY], []))
+
+
+def test_prepared_answer_stays_when_the_main_point_fails(models):
+    models.note = {"language": "en", "english": "x", "intent": "law", "topics": ["advertising"],
+                   "depends_on_product_type": False, "searches": []}
+    models.points = [GOOD]
+    models.verdicts = {1: "not_supported"}
+    result = graph.ask("Can I advertise that my churna cures diabetes?")
+    assert "Do not advertise" in result["final_response"]
