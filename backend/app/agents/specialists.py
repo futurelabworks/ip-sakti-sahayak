@@ -98,6 +98,12 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
             out.insert(0, finding(
                 "Form III is no longer the correct form. The NBA has replaced it with Form 8 for Indian applicants and "
                 "Form 7 for foreign ones.", f"{BR}, Form III"))
+    if ask(r"\b(farm\w*|cultivat\w+|grow\w*|grown)\b") and not foreign:
+        out.append(finding(
+            "Medicinal plants that are cultivated, not taken from the wild, are exempt from prior intimation and benefit "
+            "sharing for Indian persons, if there is a certificate of origin. The Biodiversity Management Committee issues "
+            "it. Apply on the web portal in Form 11A with a fee of ₹200.",
+            f"{AR}, Cultivated medicinal plants", f"{BD}, Section 7"))
     if wants_access or overview:
         out.append(finding(
             "Commercial use by an Indian person needs prior intimation to the State Biodiversity Board. Exemptions cover "

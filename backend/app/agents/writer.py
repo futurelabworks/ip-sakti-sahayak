@@ -9,6 +9,7 @@ that read the question (again from another maker) must agree. Everything else th
 """
 
 import re
+from difflib import SequenceMatcher
 from typing import Any, Dict, List, Optional
 
 from app.services import llm
@@ -47,7 +48,8 @@ Judge only from that text, never from your own knowledge.
 - "not_supported": the text does not say it, says something else, or the statement is stronger, weaker or wider than the
   text, or it leaves out a condition without which the reader would act wrongly.
 For a "not_supported" statement, write "corrected": the same point in one or two short plain English sentences that the text
-fully proves. Keep it useful for the person's question. If the text proves nothing useful, "corrected" is null.
+fully proves. Keep it useful for the person's question.
+Write it for that person: never mention "the text", "the source" or "the statement". If the text proves nothing useful, "corrected" is null.
 For a "supported" statement, "corrected" is null. Return one verdict for every statement number."""
 
 CHECK_SCHEMA = llm.obj(verdicts={"type": "array", "items": llm.obj(
@@ -59,16 +61,24 @@ CHECK_SCHEMA = llm.obj(verdicts={"type": "array", "items": llm.obj(
 
 STATUS = {"in_force": "in force", "replaced": "REPLACED, no longer valid", "not_in_force": "NOT IN FORCE yet"}
 REFERENCE = re.compile(r"\b(?:section|rule|form|regulation|article)\s+(\d+[A-Za-z]{0,2}|[IVX]+)\b", re.IGNORECASE)
+META = re.compile(r"\b(the|this) (source|source text|text|statement|provided)\b", re.IGNORECASE)  # talks about the check, not the law
 NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 def find_quote(quote: str, text: str) -> Optional[str]:
-    """The exact words in the source. Spacing and punctuation may differ, words may not."""
-    words = re.findall(r"\w+", quote)
-    if len(words) < 4:
+    """The exact words in the source. Spacing and punctuation may differ, words may not.
+
+    Models sometimes join two passages. Then the longest part that really stands in the source is used, if it has
+    at least 8 words in a row. The second model still judges the statement against the whole source.
+    """
+    wanted = [w.lower() for w in re.findall(r"\w+", quote)]
+    found = [(m.group().lower(), m.start(), m.end()) for m in re.finditer(r"\w+", text)]
+    if len(wanted) < 4 or not found:
         return None
-    match = re.search(r"\W+".join(map(re.escape, words)), text, re.IGNORECASE)
-    return match.group() if match else None
+    match = SequenceMatcher(None, wanted, [w for w, _, _ in found], autojunk=False).find_longest_match()
+    if match.size < min(len(wanted), 8):
+        return None
+    return text[found[match.b][1]:found[match.b + match.size - 1][2]]
 
 
 def numbers_and_references_match(sentence: str, sources: List[Dict[str, Any]], question: str) -> bool:
@@ -151,7 +161,7 @@ def write(question: str, passages: List[Dict[str, Any]], reviewed_points: List[s
                 continue
             removed.append({"text": p["text"], "reason": f"second model: {verdict['reason']}"[:300]})
             corrected = _clean(verdict.get("corrected") or "")
-            if corrected and numbers_and_references_match(corrected, p["_texts"], question):
+            if corrected and not META.search(corrected) and numbers_and_references_match(corrected, p["_texts"], question):
                 repairs.append({**p, "text": corrected})
     if repairs:
         try:

@@ -21,7 +21,7 @@ def models(monkeypatch):
             self.calls.append((model, user))
             if model == llm.WRITE_MODEL:
                 return {"points": self.points, "not_answered": None}
-            if model == llm.UNDERSTAND_MODEL:
+            if model == llm.UNDERSTAND_MODEL and "verdicts" not in schema["properties"]:
                 return self.note
             return {"verdicts": [{"statement": n, "verdict": self.verdicts.get(n, "supported") if model == llm.CHECK_MODEL else self.second,
                                   "reason": "", "corrected": self.corrected} for n in range(1, 7)]}
@@ -122,3 +122,15 @@ def test_prepared_answer_stays_when_the_main_point_fails(models):
     models.verdicts = {1: "not_supported"}
     result = graph.ask("Can I advertise that my churna cures diabetes?")
     assert "Do not advertise" in result["final_response"]
+
+
+def test_a_joined_quote_is_reduced_to_words_that_really_stand_in_the_law():
+    joined = QUOTE + " and the court may close the company"
+    found = writer.find_quote(joined, PENALTY["content"])
+    assert found in PENALTY["content"] and "company" not in found
+    assert writer.find_quote("a fine and prison for the owner of the company", PENALTY["content"]) is None
+
+
+def test_a_point_that_talks_about_the_source_text_is_not_shown(models):
+    models.verdicts, models.corrected = {1: "not_supported"}, "The source text does not say how long the term is."
+    assert not texts(writer.write("Can I go to jail?", [PENALTY], []))

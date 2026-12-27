@@ -204,6 +204,7 @@ def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, A
                 by_jurisdiction[j] = answer["findings"]
             else:  # the main point failed the check, so the prepared answer stays first and the rest adds to it
                 known = {s for f in prepared for s in f["sources"]}
+                known |= {o for s in known for o in (get_passage(s) or {}).get("official", [])}
                 extra = [f for f in answer["findings"] if not set(f["sources"]) & known]
                 if not extra:
                     continue
