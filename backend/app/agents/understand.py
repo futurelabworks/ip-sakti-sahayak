@@ -18,8 +18,10 @@ Return:
   English spelling and do not translate them: "त्रिफला चूर्ण" -> "Triphala Churna", "काढ़ा" -> "Kwatha", "च्यवनप्राश" ->
   "Chyawanprash", "अश्वगंधा" -> "Ashwagandha".
 - intent: "law" if it asks about rules, rights, approvals, claims or procedures for an Ayurvedic, herbal or plant-based
-  product, or about one of the laws above. "medical" if it asks which remedy, dose or treatment to use. Otherwise "other".
-- topics: the covered topics that are needed to answer.
+  product, or about one of the laws above. This includes who a product may be made for or sold to, such as babies or
+  children. "medical" if it asks which remedy, dose or treatment to use. Otherwise "other".
+- topics: the covered topics that are needed to answer. At least one if intent is "law". Rules on making, labelling, selling
+  or giving a medicine or Ayurveda Aahara (food) are "licensing".
 - depends_on_product_type: true only if the answer changes with the kind of product (classical recipe, new mixture, purified
   extract, food, cosmetic) and the question does not say which kind. False for questions about procedure, forms, fees,
   opposition, deadlines, penalties or the content of a law.

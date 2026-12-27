@@ -3,6 +3,7 @@
 Run:  pip install pdfplumber
       python extract_laws.py ip-sakti-laws ../backend/corpus/official
 Footnotes, page headers, watermarks and the square brackets that mark amendments are left out.
+Two scanning errors in the Drugs Rules are corrected ("Schedule E(l)" is E(1), "Mfg. Lie. No." is Mfg. Lic. No.).
 Nothing else is changed.
 """
 
@@ -336,6 +337,8 @@ def main(source: Path, target: Path) -> None:
         rows = apply_amendments(name, job())
         if law := next((x for x in LAWS if x["file"] == name and x.get("tables")), None):
             rows = phytopharmaceutical(source / name) + add_tables(law, source / name, rows)
+        if name.startswith("drugs-rules"):
+            rows = [{**r, "text": r["text"].replace("E(l)", "E(1)").replace("Mfg. Lie. No", "Mfg. Lic. No")} for r in rows]
         if name.startswith("abs-"):
             rows = [{**r, "text": tidy_rate_tables(r["text"])} for r in rows]
         out = target / (Path(name).stem + ".json")

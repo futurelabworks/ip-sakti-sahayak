@@ -79,9 +79,9 @@ def _refusal(state: AgentState, info: Dict[str, Any], trace: str) -> Dict[str, A
 def _with_note(result: Dict[str, Any], note: Dict[str, Any]) -> Dict[str, Any]:
     """The word rules decide first. The model can rescue a fair question that they missed, and can spot a medical one."""
     if result["decision"] == "refuse":
-        if result["kind"] in {"out_of_scope", "needs_detail"} and note["intent"] == "law" and note["topics"]:
+        if result["kind"] in {"out_of_scope", "needs_detail"} and note["intent"] == "law":
             return {"decision": "answer", "kind": "in_scope", "title": "", "message": "", "links": [],
-                    "topics": note["topics"], "provisions": [], "unknown_provisions": [], "not_covered": []}
+                    "topics": note["topics"] or ["licensing"], "provisions": [], "unknown_provisions": [], "not_covered": []}
         return result
     return {**result, "topics": result["topics"] or note["topics"]}
 
