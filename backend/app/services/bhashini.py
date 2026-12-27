@@ -109,6 +109,8 @@ SUPPORTED_LANGUAGES = {
 }
 
 
+# Each works for most sentences. If a name or number is lost, the sentence is tried again with the next one.
+MARKERS = ("<{}>", "#{}", "www.t{}.in")
 PERCENTAGE = re.compile(r"\d+(?:\.\d+)?\s?%")
 
 
@@ -119,33 +121,36 @@ def numbers(text: str) -> set:
 
 
 class AyurvedicEntityShield:
-    """Swaps legal names, herb names and percentages for markers such as <3>, which Bhashini leaves unchanged."""
+    """Swaps legal names, herb names and percentages for markers, which Bhashini usually leaves unchanged."""
 
     def __init__(self, entities: List[str] = PROTECTED_ENTITIES):
         self.entities = sorted(entities, key=len, reverse=True)
         self.patterns = [re.compile(rf"(?<!\w){re.escape(e)}(?!\w)", re.IGNORECASE) for e in self.entities]
 
-    def mask(self, text: str) -> Tuple[str, Dict[str, str]]:
+    def mask(self, text: str, marker: str = MARKERS[0]) -> Tuple[str, Dict[str, str]]:
         names: Dict[str, str] = {}
         for entity, pattern in zip(self.entities, self.patterns):
             if pattern.search(text):
-                token = f"<{len(names) + 1}>"
+                token = marker.format(len(names) + 1)
                 names[token] = entity
                 text = pattern.sub(token, text)
 
         def percentage(match: re.Match) -> str:
-            token = f"<{len(names) + 1}>"
+            token = marker.format(len(names) + 1)
             names[token] = match.group()
             return token
 
         return PERCENTAGE.sub(percentage, text), names
 
     def unmask(self, text: str, names: Dict[str, str]) -> str:
-        return re.sub(r"<\s*(\d+)\s*>", lambda m: names.get(f"<{m[1]}>", m[0]), text)
+        for token, name in sorted(names.items(), key=lambda item: -len(item[0])):  # #12 before #1
+            text = re.sub(r"\s*".join(map(re.escape, token)), lambda _: name, text)
+        return text
 
     def is_complete(self, original: str, restored: str, names: Dict[str, str]) -> bool:
         """True if no protected name and no number was lost or left as a marker."""
-        return ("<" not in restored and all(name in restored for name in names.values())
+        return (not re.search(r"[<>#]|www", restored)
+                and all(restored.count(name) >= original.count(name) for name in names.values())
                 and numbers(original) <= numbers(restored))
 
 
@@ -176,23 +181,24 @@ class BhashiniService:
 
         # Bullets and [sources] stay as they are; only the sentence between them is translated.
         lines = [re.match(r"^(\s*(?:•\s*)?)(.*?)(\s*\[[^\]]*\])?\s*$", line).groups("") for line in text.split("\n")]
-        masked = [self.shield.mask(body) for _, body, _ in lines]
-        wanted = [n for n, (body, _) in enumerate(masked) if body]
-        results = self._call([masked[n][0] for n in wanted], target_lang)
-        if results is None:
-            return text, False
-
-        translated = dict(zip(wanted, results))
-        out = []
-        for n, (start, _, sources) in enumerate(lines):
-            body = translated.get(n, "")
-            names = masked[n][1]
-            restored = self.shield.unmask(body, names)
-            if not self.shield.is_complete(self.shield.unmask(*masked[n]), restored, names):
-                logger.warning("Bhashini lost a legal name or a number, so the answer stays in English")
+        done = {n: body for n, (_, body, _) in enumerate(lines) if not body}
+        for marker in MARKERS:
+            waiting = [n for n in range(len(lines)) if n not in done]
+            if not waiting:
+                break
+            masked = {n: self.shield.mask(lines[n][1], marker) for n in waiting}
+            results = self._call([masked[n][0] for n in waiting], target_lang)
+            if results is None:
                 return text, False
-            out.append(f"{start}{restored}{sources}")
-        return "\n".join(out), True
+            for n, result in zip(waiting, results):
+                sent, names = masked[n]
+                restored = self.shield.unmask(result, names)
+                if self.shield.is_complete(self.shield.unmask(sent, names), restored, names):
+                    done[n] = restored
+        if len(done) < len(lines):
+            logger.warning("Bhashini lost a legal name or a number, so the answer stays in English")
+            return text, False
+        return "\n".join(f"{start}{done[n]}{sources}" for n, (start, _, sources) in enumerate(lines)), True
 
     def _call(self, sentences: List[str], target_lang: str) -> Optional[List[str]]:
         try:

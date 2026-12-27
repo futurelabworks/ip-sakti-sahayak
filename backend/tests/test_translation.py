@@ -1,3 +1,5 @@
+import re
+
 from app.services import bhashini
 from app.services.bhashini import BhashiniService
 
@@ -46,9 +48,16 @@ def test_translation_review_page_is_hidden_on_the_live_site(monkeypatch):
 def test_a_lost_number_keeps_the_english_answer(monkeypatch):
     """Bhashini's Tamil once dropped both percentages of the benefit-sharing rate."""
     answer = "• The rate is 0.2% above ₹5 crore and 0.6% above ₹250 crore."
-    service, _ = service_that_returns(monkeypatch, lambda s: s.replace("<2>", "%"))
+    service, _ = service_that_returns(monkeypatch, lambda s: re.sub(r"<2>|#2|www.t2.in", "%", s))
     assert service.translate(answer, "ta") == (answer, False)
     service, _ = service_that_returns(monkeypatch, lambda s: s.replace("250", ""))
     assert service.translate(answer, "ta") == (answer, False)
     service, _ = service_that_returns(monkeypatch, lambda s: s.replace("250", "२५०"))
     assert service.translate(answer, "hi")[1]
+
+
+def test_a_failed_sentence_is_tried_with_another_marker(monkeypatch):
+    service, sent = service_that_returns(monkeypatch, lambda s: s.replace("<1>", ""))
+    text, translated = service.translate(ANSWER, "hi")
+    assert translated and "Form 8" in text
+    assert len(sent) == 2 and len(sent[1]["inputData"]["input"]) == 1  # only the failed sentence is sent again
