@@ -38,7 +38,10 @@ export default function App() {
   const [completedNodes, setCompletedNodes] = useState<string[]>([]);
   const [pipelineData, setPipelineData] = useState<any>(null);
 
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
+  // Vercel gives every test branch its own address with "-git-". That copy talks to the test server, never to the live one.
+  const API_BASE_URL = window.location.hostname.includes('-git-')
+    ? 'https://ip-sakti-test.onrender.com'
+    : import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
   // Initialize Speech Recognition for Indic Languages
   useEffect(() => {
