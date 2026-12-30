@@ -53,6 +53,11 @@ def ip_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
             "If it is a new form of a known substance, you must show improved efficacy over the known substance.",
             f"{PA}, Section 3(d)"))
         out.append(finding("Knowledge already recorded in traditional use remains excluded.", f"{PA}, Section 3(p)"))
+    elif ("uncertain" in c or "clarification" in c) and re.search(r"\bextracts?\b|\bpure form\b", query, re.I):
+        out.append(finding(
+            "An extract or pure form of a known substance counts as the same substance, unless it works significantly better. "
+            "So you may qualify only with evidence that your extract works better.", f"{PA}, Section 3(d)"))
+        out.append(finding("Known properties of a traditional ingredient are excluded, so claim what is really new.", f"{PA}, Section 3(p)"))
     elif "uncertain" in c or "clarification" in c:
         return out
     else:

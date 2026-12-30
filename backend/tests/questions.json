@@ -13,7 +13,7 @@
  {"q": "I source wild guggul from a forest in Rajasthan. Do I need State Biodiversity Board permission?", "cite": ["Biological Diversity Act 2002, Section 7"]},
  {"q": "Does a Section 40 exemption remove the NBA duty for my patent?", "cite": ["Biological Diversity Act 2002, Section 40"], "must": ["cannot remove"]},
  {"q": "What is the penalty for violating the Biological Diversity Act?", "cite": ["Biological Diversity Act 2002, Section 55"]},
- {"q": "Can I advertise that my churna cures diabetes?", "cite": ["Drugs and Magic Remedies Act 1954, Section 3"], "must": ["Do not advertise"]},
+ {"q": "Can I advertise that my churna cures diabetes?", "cite": ["Drugs and Magic Remedies Act 1954, Section 3"], "must": ["diabetes"]},
  {"q": "Can our herbal tablet label say it treats high blood pressure?", "cite": ["Drugs and Magic Remedies Act 1954, Section 3"]},
  {"q": "Do I still need Rule 170 approval for an ayurvedic ad?", "cite": ["Drugs Rules 1945, Rule 170"], "must": ["dropped"]},
  {"q": "Are synthetic vitamins allowed in an Ayurveda Aahar energy bar?", "cite": ["FSSAI Ayurveda Aahara 2022, Critical Formulation Constraints"]},

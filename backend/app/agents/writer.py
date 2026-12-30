@@ -31,6 +31,7 @@ Rules:
   Never start another point that way. Start with "It depends on" only when the answer really changes with a
   fact that the person has not given, and name that fact.
 - If you name only some items of a list, say that the list is longer and name the section where the rest stands.
+- Keep steps before grant and steps after grant apart. The Opposition Board and the one-year limit are only for opposition after grant.
 - Tie each time limit to the same act as in the law. A limit for the examiner's report is not a limit for the whole case.
 - Stay close to the law on who acts, with whom, by when, and under which condition. Leave out what you can't quote.
 - Keep the strength of the law. "May" is not "must". "Up to six months" is not "six months". Keep every condition and exception.
@@ -53,7 +54,8 @@ sources is listed once at the top. Judge a statement only from the text of the s
 - "supported": the text proves what the statement says. Judge the meaning, not the wording: plain words for legal words are
   fine, and a statement may be shorter than the law as long as a reader is not misled.
 - "not_supported": the text does not say it, says something else, or the statement is stronger, weaker or wider than the
-  text, or it leaves out a condition without which the reader would act wrongly. Look closely at four things: does each time
+  text, or it leaves out a condition without which the reader would act wrongly. Look closely at five things: does a step belong to
+  the stage the person asked about (before grant or after grant); does each time
   limit belong to the same act as in the text; is a conditional duty stated as "yes, you must"; does a partial list look
   complete; is a word added that the text does not have.
 For a "not_supported" statement, write "corrected": the same point in one or two short plain English sentences that the text

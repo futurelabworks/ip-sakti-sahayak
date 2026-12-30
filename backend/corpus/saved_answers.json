@@ -1,0 +1,855 @@
+[
+ {
+  "question": "Can I patent an ashwagandha standardized root extract with 5% withanolides?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Can I patent an ashwagandha standardized root extract with 5% withanolides?",
+   "intent": "law",
+   "topics": [
+    "patent"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "Only with proof. An extract of a known herb counts as the same substance, unless it works significantly better than what is already known.",
+     "sources": [
+      "Patents Act 1970, Section 3(d)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(d)",
+       "quote": "A new form of a known substance is not an invention unless it works significantly better than the known substance"
+      }
+     ]
+    },
+    {
+     "text": "Known properties of ashwagandha are excluded as traditional knowledge, so claim only what is really new.",
+     "sources": [
+      "Patents Act 1970, Section 3(p)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(p)",
+       "quote": "Nor is something that only collects or repeats the known properties of traditionally known components"
+      }
+     ]
+    },
+    {
+     "text": "If you are an Indian applicant, register with the National Biodiversity Authority in Form 8 before the patent is granted.",
+     "sources": [
+      "Biological Diversity Rules 2024, Form 8"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Rules 2024, Form 8",
+       "quote": "Indian citizens and Indian-controlled entities covered by section 7 use Form 8 to register with the NBA before an intellectual property right is granted"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Can I patent classical Triphala Churna from Sharangadhara Samhita?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Can I patent classical Triphala Churna from Sharangadhara Samhita?",
+   "intent": "law",
+   "topics": [
+    "patent"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No. A classical Triphala Churna recipe is, in effect, traditional knowledge, and the Patents Act does not treat traditional knowledge as an invention.",
+     "sources": [
+      "Patents Act 1970, Section 3(p)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(p)",
+       "quote": "Something that is, in effect, traditional knowledge is not an invention"
+      }
+     ]
+    },
+    {
+     "text": "A new way of making it may still qualify. A known process is not enough, unless it gives a new product or uses at least one new reactant.",
+     "sources": [
+      "Patents Act 1970, Section 3(d)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(d)",
+       "quote": "Using a known process is not one either, unless it gives a new product or uses at least one new reactant"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "क्या मैं त्रिफला चूर्ण का पेटेंट ले सकता हूँ?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "hi",
+   "english": "Can I get a patent for Triphala Churna?",
+   "intent": "law",
+   "topics": [
+    "patent"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No. A classical Triphala Churna recipe is, in effect, traditional knowledge, and the Patents Act does not treat traditional knowledge as an invention.",
+     "sources": [
+      "Patents Act 1970, Section 3(p)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(p)",
+       "quote": "Something that is, in effect, traditional knowledge is not an invention"
+      }
+     ]
+    },
+    {
+     "text": "A new way of making it may still qualify. A known process is not enough, unless it gives a new product or uses at least one new reactant.",
+     "sources": [
+      "Patents Act 1970, Section 3(d)"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 3(d)",
+       "quote": "Using a known process is not one either, unless it gives a new product or uses at least one new reactant"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Can I advertise that my churna cures diabetes?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Can I advertise that my churna cures diabetes?",
+   "intent": "law",
+   "topics": [
+    "advertising"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No. The law bans ads that suggest a drug can cure, treat or prevent a disease on its list, and diabetes is on that list.",
+     "sources": [
+      "Drugs and Magic Remedies Act 1954, Section 3"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs and Magic Remedies Act 1954, Section 3",
+       "quote": "No person may take part in publishing an advertisement that suggests a drug can diagnose, cure, mitigate, treat or prevent a disease or condition listed in the Schedule. The Schedule includes diabetes"
+      }
+     ]
+    },
+    {
+     "text": "A first conviction can bring up to six months in prison, a fine, or both.",
+     "sources": [
+      "Drugs and Magic Remedies Act 1954, Penalties"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs and Magic Remedies Act 1954, Penalties",
+       "quote": "A first conviction can bring imprisonment of up to six months, a fine, or both"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "How do I oppose a patent on turmeric before grant?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "How do I oppose a patent on turmeric before grant?",
+   "intent": "law",
+   "topics": [
+    "patent"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "File an opposition in Form 7(A) at the patent office after the application is published and before the patent is granted. Anyone can do this.",
+     "sources": [
+      "Patents Rules 2003, Rule 55",
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Rules 2003, Rule 55",
+       "quote": "shall be filed in Form 7(A) at the appropriate office with a copy to the applicant"
+      },
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "Anyone can oppose a patent application after it is published and before the patent is granted"
+      }
+     ]
+    },
+    {
+     "text": "Send a copy to the applicant. Include your statement and evidence, and ask for a hearing if you want one.",
+     "sources": [
+      "Patents Rules 2003, Rule 55"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Rules 2003, Rule 55",
+       "quote": "shall include a statement and evidence, if any, in support of the representation and a request for hearing, if so desired"
+      }
+     ]
+    },
+    {
+     "text": "For turmeric, useful grounds are that the use was already published, was publicly known or used in India, or was already known in a local or indigenous community.",
+     "sources": [
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "it was already published or claimed; it was publicly known or used in India"
+      },
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "it was already known in a local or indigenous community"
+      }
+     ]
+    },
+    {
+     "text": "If your opposition looks justified at first view, the Controller must record this within one month and tell the applicant.",
+     "sources": [
+      "Patents Rules 2003, Rule 55"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Rules 2003, Rule 55",
+       "quote": "a prima facie case is made out in the representation, the Controller shall, within one month of receiving the representation, pass an order recording his reasons and notify the applicant accordingly"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "What benefit sharing rate applies to an ayurvedic company with 20 crore turnover?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "What benefit sharing rate applies to an ayurvedic company with 20 crore turnover?",
+   "intent": "law",
+   "topics": [
+    "biodiversity"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "The rate is 0.2% of the yearly sales of the product at the factory price, without government taxes.",
+     "sources": [
+      "ABS Regulations 2025, Commercial use"
+     ],
+     "quotes": [
+      {
+       "anchor": "ABS Regulations 2025, Commercial use",
+       "quote": "Above 5 crore and up to 50 crore rupees: 0.2%"
+      },
+      {
+       "anchor": "ABS Regulations 2025, Commercial use",
+       "quote": "applies to the annual gross ex-factory sale price, excluding government taxes"
+      }
+     ]
+    },
+    {
+     "text": "The company must also file a yearly statement in Form A, because its turnover is above ₹1 crore.",
+     "sources": [
+      "ABS Regulations 2025, Annual statement"
+     ],
+     "quotes": [
+      {
+       "anchor": "ABS Regulations 2025, Annual statement",
+       "quote": "A person with turnover above 1 crore rupees must file an annual statement in Form A, even when no benefit share is payable"
+      }
+     ]
+    },
+    {
+     "text": "Cultivated medicinal plants with a certificate of origin are exempt for Indian persons.",
+     "sources": [
+      "ABS Regulations 2025, Cultivated medicinal plants"
+     ],
+     "quotes": [
+      {
+       "anchor": "ABS Regulations 2025, Cultivated medicinal plants",
+       "quote": "Access to cultivated medicinal plants by Indian persons is exempt from prior intimation and benefit sharing when there is a certificate of origin"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "We buy ashwagandha from farmers who grow it. Do we still pay a share?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "We buy ashwagandha from farmers who grow it. Do we still pay a share?",
+   "intent": "law",
+   "topics": [
+    "biodiversity"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No, if you are an Indian person or company and the plants have a certificate of origin. Cultivated medicinal plants are then exempt from benefit sharing.",
+     "sources": [
+      "ABS Regulations 2025, Cultivated medicinal plants"
+     ],
+     "quotes": [
+      {
+       "anchor": "ABS Regulations 2025, Cultivated medicinal plants",
+       "quote": "Access to cultivated medicinal plants by Indian persons is exempt from prior intimation and benefit sharing when there is a certificate of origin"
+      }
+     ]
+    },
+    {
+     "text": "Apply for the certificate on the web portal in Form 11A. The fee is ₹200.",
+     "sources": [
+      "ABS Regulations 2025, Cultivated medicinal plants"
+     ],
+     "quotes": [
+      {
+       "anchor": "ABS Regulations 2025, Cultivated medicinal plants",
+       "quote": "the application is made on the web portal in Form 11A with a fee of 200 rupees"
+      }
+     ]
+    },
+    {
+     "text": "Without the certificate, inform the State Biodiversity Board before commercial use.",
+     "sources": [
+      "Biological Diversity Act 2002, Section 7"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Act 2002, Section 7",
+       "quote": "must give prior intimation to the State Biodiversity Board before accessing a biological resource or its associated knowledge for commercial use"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "I am an Indian startup. Which NBA form do I file before my herbal patent is granted?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "I am an Indian startup. Which NBA form do I file before my herbal patent is granted?",
+   "intent": "law",
+   "topics": [
+    "patent",
+    "biodiversity"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "Form 8. With it you register with the National Biodiversity Authority (NBA) before the patent is granted. If a foreigner controls the startup, use Form 7 instead.",
+     "sources": [
+      "Biological Diversity Rules 2024, Form 8",
+      "Biological Diversity Rules 2024, Form 7"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Rules 2024, Form 8",
+       "quote": "Indian citizens and Indian-controlled entities covered by section 7 use Form 8 to register with the NBA before an intellectual property right is granted"
+      },
+      {
+       "anchor": "Biological Diversity Rules 2024, Form 7",
+       "quote": "Foreign persons and foreign-controlled entities covered by section 3(2) use Form 7"
+      }
+     ]
+    },
+    {
+     "text": "Later, get NBA approval in Form 9 when you commercialise the patent.",
+     "sources": [
+      "Biological Diversity Rules 2024, Form 9"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Rules 2024, Form 9",
+       "quote": "use Form 9 to seek prior approval of the NBA when they commercialise the intellectual property right"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Our parent company is in Germany. Which biodiversity form is for us?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Our parent company is in Germany. Which biodiversity form is for us?",
+   "intent": "law",
+   "topics": [
+    "biodiversity"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "For a patent, use Form 7 if the German parent controls your company. You need approval from the National Biodiversity Authority (NBA) before the patent is granted.",
+     "sources": [
+      "Biological Diversity Rules 2024, Form 7"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Rules 2024, Form 7",
+       "quote": "Foreign persons and foreign-controlled entities covered by section 3(2) use Form 7 to seek prior approval of the NBA before an intellectual property right is granted"
+      }
+     ]
+    },
+    {
+     "text": "To use Indian plants, get NBA approval first: Form 1 for research and Form 2 for commercial use.",
+     "sources": [
+      "Biological Diversity Rules 2024, Rule 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "Biological Diversity Rules 2024, Rule 13",
+       "quote": "shall make an application on the web portal of the Authority in Form 1, and for commercial utilisation shall make an application on the web portal of the Authority in Form 2"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "What must be printed on the label of an Ayurvedic medicine?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "What must be printed on the label of an Ayurvedic medicine?",
+   "intent": "law",
+   "topics": [
+    "licensing"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "The name of the medicine. For a classical medicine, use the name in the old book.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "the name shall be the same as mentioned in the authoritative books included in the First Schedule of the Act"
+      }
+     ]
+    },
+    {
+     "text": "All ingredients, with the botanical names of the plants, the plant parts, their form and the quantity of each.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "the true list of all the ingredients with the botanical names of plant based ingredients along with plant part(s) and form of ingredients"
+      }
+     ]
+    },
+    {
+     "text": "The net content in metric units, and the name and address of the manufacturer.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The weight and volume shall be expressed in metric system"
+      },
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The name and address of the manufacturer"
+      }
+     ]
+    },
+    {
+     "text": "The manufacturing licence number, the batch number and the date of manufacture.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The number of the licence under which the drug is manufactured"
+      },
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "A distinctive batch number"
+      },
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The date of manufacture"
+      }
+     ]
+    },
+    {
+     "text": "The words “Ayurvedic medicine”. Medicines for external use also need “FOR EXTERNAL USE ONLY”.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The words \"Ayurvedic medicine\""
+      },
+      {
+       "anchor": "Drugs Rules 1945, Rule 161",
+       "quote": "The words \"FOR EXTERNAL USE ONLY\" if the medicine is for external application"
+      }
+     ]
+    },
+    {
+     "text": "The expiry date.",
+     "sources": [
+      "Drugs Rules 1945, Rule 161B"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 161B",
+       "quote": "The date of expiry of Ayurvedic, Siddha or Unani medicines shall be conspicuously displayed on the label"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Can I make and sell Ayurvedic tablets at home without a licence?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Can I make and sell Ayurvedic tablets at home without a licence?",
+   "intent": "law",
+   "topics": [
+    "licensing"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No. You need a licence to make an Ayurvedic medicine for sale.",
+     "sources": [
+      "Drugs & Cosmetics Act 1940, Section 33EE"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs & Cosmetics Act 1940, Section 33EE",
+       "quote": "manufacture for sale or for distribution, any Ayurvedic, Siddha or Unani drug, except under, and in accordance with the conditions of, a licence"
+      }
+     ]
+    },
+    {
+     "text": "There is an exception for Vaidyas and Hakims who make the medicine for their own patients.",
+     "sources": [
+      "Drugs & Cosmetics Act 1940, Section 33EE"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs & Cosmetics Act 1940, Section 33EE",
+       "quote": "nothing in this section shall apply to Vaidyas and Hakims who manufacture Ayurvedic, Siddha or Unani drug for the use of their own patients"
+      }
+     ]
+    },
+    {
+     "text": "Apply in Form 24D to the State licensing authority on the e-AUSHADHI portal.",
+     "sources": [
+      "Drugs Rules 1945, Rule 153"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 153",
+       "quote": "in Form 24D to the licensing authority"
+      }
+     ]
+    },
+    {
+     "text": "The place where you make it must meet the hygiene rules of Schedule T.",
+     "sources": [
+      "Drugs Rules 1945, Rule 157"
+     ],
+     "quotes": [
+      {
+       "anchor": "Drugs Rules 1945, Rule 157",
+       "quote": "in such premises and under such hygienic conditions as are specified in Schedule T"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "What does Section 25 of the Patents Act say?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "What does Section 25 of the Patents Act say?",
+   "intent": "law",
+   "topics": [
+    "patent"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "Section 25 lets people oppose a patent. Anyone can do it after the application is published and before the patent is granted.",
+     "sources": [
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "Anyone can oppose a patent application after it is published and before the patent is granted"
+      }
+     ]
+    },
+    {
+     "text": "After grant, a person with an interest in the matter can oppose it within one year from the date on which the grant is published.",
+     "sources": [
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "After grant, a person with an interest in the matter can oppose it within one year from the date on which the grant is published"
+      }
+     ]
+    },
+    {
+     "text": "Grounds include: it was already published, it was publicly known or used in India, it is obvious, it is not an invention, or the origin of the plants is missing or wrong. Section 25 has the full list.",
+     "sources": [
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "it was already published or claimed; it was publicly known or used in India; it is obvious; it is not an invention or cannot be patented"
+      },
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "the source or geographical origin of the biological material is missing or wrong"
+      }
+     ]
+    },
+    {
+     "text": "After grant, an Opposition Board examines the case. The Controller hears both sides and then keeps, amends or cancels the patent.",
+     "sources": [
+      "Patents Act 1970, Section 25"
+     ],
+     "quotes": [
+      {
+       "anchor": "Patents Act 1970, Section 25",
+       "quote": "After grant, an Opposition Board examines the case. The Controller hears both sides and then keeps, amends or cancels the patent"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Can I give Ayurveda Aahara to a one year old baby?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "en",
+   "english": "Can I give Ayurveda Aahara to a one year old baby?",
+   "intent": "law",
+   "topics": [
+    "licensing"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "No. The law does not allow Ayurveda Aahara to be made or sold for infants up to 24 months of age. Ask a doctor before you give any such product to a small child.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 3"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 3",
+       "quote": "No person shall manufacture or sell Ayurveda Aahara intended for administration to infants up to the age of twenty-four months"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "आयुर्वेद आहार के लेबल पर क्या लिखना ज़रूरी है?",
+  "jurisdiction": "IN",
+  "note": {
+   "language": "hi",
+   "english": "What must be written on the label of Ayurveda Aahara?",
+   "intent": "law",
+   "topics": [
+    "licensing"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "IN": [
+    {
+     "text": "The front of the pack must show the words “AYURVEDA AAHARA” near the product name, and the official logo.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "printed in the immediate proximity of the name or brand name of the product; and the logo as specified in the Schedule E of these regulations, on the front of the pack of the label"
+      }
+     ]
+    },
+    {
+     "text": "The label must say “ONLY FOR DIETARY USE”.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "an advisory warning ‘ONLY FOR DIETARY USE’ prominently written"
+      }
+     ]
+    },
+    {
+     "text": "It must say what the product is for, who it is for, and how long to use it.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "shall specify the intended purpose, the target consumer group, recommended duration of use"
+      }
+     ]
+    },
+    {
+     "text": "It must say that the product does not replace a varied diet, and that it must be kept out of reach of children.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "is not to be used as a substitute for a varied diet"
+      },
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "the product is required to be stored out of reach of children"
+      }
+     ]
+    },
+    {
+     "text": "It must list warnings, known side effects and interactions with other products or medicines, where they apply.",
+     "sources": [
+      "FSSAI Ayurveda Aahara 2022, Regulation 13"
+     ],
+     "quotes": [
+      {
+       "anchor": "FSSAI Ayurveda Aahara 2022, Regulation 13",
+       "quote": "known side effects, if any, contraindications, and published product or drug interactions, as applicable"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "question": "Does the 2024 WIPO treaty already apply?",
+  "jurisdiction": "INT",
+  "note": {
+   "language": "en",
+   "english": "Does the 2024 WIPO treaty already apply?",
+   "intent": "law",
+   "topics": [
+    "international"
+   ],
+   "depends_on_product_type": false,
+   "searches": []
+  },
+  "findings": {
+   "INT": [
+    {
+     "text": "No. The 2024 WIPO treaty on genetic resources is not in force. It needs 15 parties, and the source we checked lists 4. India is not one of them.",
+     "sources": [
+      "WIPO GRATK Treaty 2024, Entry into force"
+     ],
+     "quotes": [
+      {
+       "anchor": "WIPO GRATK Treaty 2024, Entry into force",
+       "quote": "The treaty was adopted in May 2024 but is not in force. It needs 15 parties and takes effect three months after the fifteenth. The source lists 4 parties"
+      }
+     ]
+    },
+    {
+     "text": "When it is in force, patent applicants in member countries will have to disclose where the genetic resource came from.",
+     "sources": [
+      "WIPO GRATK Treaty 2024, Article 3"
+     ],
+     "quotes": [
+      {
+       "anchor": "WIPO GRATK Treaty 2024, Article 3",
+       "quote": "Once the treaty is in force, each party must require patent applicants to disclose the country of origin or source of genetic resources"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

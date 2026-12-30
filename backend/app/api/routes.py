@@ -16,7 +16,7 @@ from app.passport import engine as passport_engine, facts as passport_facts, rea
 from app.rag.corpus import load_official, load_passages
 from app.evaluation.compare_search import compare
 from app.rag.vector_store import StoreError
-from app.evaluation import check_answers
+from app.evaluation import check_answers, read_products
 from app.services import llm, setup_check
 from app.services.bhashini import SUPPORTED_LANGUAGES, BhashiniService
 from app.services.embeddings import EmbeddingError
@@ -159,6 +159,13 @@ def dev_compare_search():
 def dev_check_answers(only: str = "", restart: bool = False):
     _test_app_only()
     return check_answers.status(only, restart)
+
+
+@router.get("/dev/read-products")
+def dev_read_products():
+    """Checks that the AI reads product descriptions correctly and never guesses."""
+    _test_app_only()
+    return read_products.run()
 
 
 @router.get("/dev/make-saved-answers")
