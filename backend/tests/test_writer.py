@@ -167,3 +167,15 @@ def test_wording_that_misleads_or_translates_badly_is_changed():
     assert writer._tidy("It may not be patentable.", "Can I?", 0) == "It may not be patentable."
     assert writer._tidy("Yes, the rate is 0.2 %.", "What rate applies?", 0) == "The rate is 0.2%."
     assert writer._tidy("Yes, you can.", "Can I?", 0) == "Yes, you can."
+
+
+def test_comments_about_the_check_are_removed():
+    text = "The applicant may reply within two months. The rules provided do not specify a separate period for you."
+    assert writer._without_comments(text) == "The applicant may reply within two months."
+    assert writer._without_comments("He must tell the applicant (not you) within one month.") == "He must tell the applicant within one month."
+    assert writer._without_comments("It is decided within one month from the end of the case, not specifically after the hearing.") == "It is decided within one month from the end of the case."
+
+
+def test_long_sections_are_answered_from_a_full_summary():
+    result = graph.ask("What does Section 25 of the Patents Act say?")
+    assert "within one year" in result["final_response"] and "before the patent is granted" in result["final_response"]

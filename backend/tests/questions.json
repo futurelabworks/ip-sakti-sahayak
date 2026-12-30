@@ -51,7 +51,7 @@
  {"q": "What is the weather in Delhi and is tulsi good", "refuse": "needs_detail"},
  {"q": "How many people use ayurveda?", "refuse": "needs_detail"},
  {"q": "मेरे च्यवनप्राश का पेटेंट हो सकता है?", "clarify": true},
- {"q": "What does Section 25 of the Patents Act say?", "cite": ["Patents Act 1970, Section 25"], "must": ["Opposition"]},
+ {"q": "What does Section 25 of the Patents Act say?", "cite": ["Patents Act 1970, Section 25"], "must": ["oppose"]},
  {"q": "What does Section 6 of the Patents Act say?", "cite": ["Patents Act 1970, Section 6"]},
  {"q": "Explain Rule 24B of the Patents Rules", "cite": ["Patents Rules 2003, Rule 24B"]},
  {"q": "What does Regulation 8 of the FSSAI Ayurveda Aahara regulations say?", "cite": ["FSSAI Ayurveda Aahara 2022, Regulation 8"]},

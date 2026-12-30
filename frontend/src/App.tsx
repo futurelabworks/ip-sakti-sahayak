@@ -5,13 +5,15 @@ import { DiagnosticModal } from './components/DiagnosticModal';
 import { EscalationModal } from './components/EscalationModal';
 import { AgentReasoningTrace } from './components/AgentReasoningTrace';
 import { PrivacyNote } from './components/PrivacyNote';
+import { ProductPassport } from './components/ProductPassport';
 import { AnswerPanel, AnalysisResult } from './components/AnswerPanel';
 import {
   Search, Sparkles, Languages, Mic, MicOff, Loader2, Leaf, Plus, LayoutDashboard, Users,
-  ExternalLink, ShieldCheck, Globe, FileSearch, Landmark, FileText,
+  ExternalLink, IdCard, ShieldCheck, Globe, FileSearch, Landmark, FileText,
 } from 'lucide-react';
 
 export default function App() {
+  const [page, setPage] = useState<'ask' | 'passport'>('ask');
   const [jurisdiction, setJurisdiction] = useState<JurisdictionMode>('IN');
   const [inputQuery, setInputQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -253,6 +255,9 @@ export default function App() {
     executeAnalysis(queryText);
   };
 
+  const navStyle = (active: boolean) => `w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left transition border ${
+    active ? 'bg-[#111e14] text-emerald-400 font-semibold border-emerald-900/30' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-[#0e1810]'}`;
+
   return (
     <div className="flex min-h-screen bg-[#070d09] text-slate-100 font-sans selection:bg-emerald-500/30 selection:text-emerald-200">
       {/* 1. Sidebar Navigation */}
@@ -273,6 +278,7 @@ export default function App() {
           <div className="p-4">
             <button
               onClick={() => {
+                setPage('ask');
                 setAnalysisResult(null);
                 setInputQuery('');
               }}
@@ -286,11 +292,15 @@ export default function App() {
           {/* Core Navigation Items */}
           <nav className="px-3 space-y-1 text-xs">
             <button 
-              onClick={() => setAnalysisResult(null)}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-[#111e14] text-emerald-400 font-semibold border border-emerald-900/30 text-left"
+              onClick={() => setPage('ask')}
+              className={navStyle(page === 'ask')}
             >
               <LayoutDashboard className="w-4 h-4" />
               <span>Ask a question</span>
+            </button>
+            <button onClick={() => setPage('passport')} className={navStyle(page === 'passport')}>
+              <IdCard className="w-4 h-4" />
+              <span>Product Passport</span>
             </button>
             <button 
               onClick={() => setEscalationOpen(true)}
@@ -373,8 +383,14 @@ export default function App() {
       {/* 2. Main Canvas Viewport */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="h-16 gap-3 border-b border-[#142318] bg-[#0a120c]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
-          <div className="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+        <header className="app-bar h-16 gap-3 border-b border-[#142318] bg-[#0a120c]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
+          <nav className="flex lg:hidden gap-1 text-xs font-semibold">
+            {([['ask', 'Ask'], ['passport', 'Passport']] as const).map(([id, label]) => (
+              <button key={id} onClick={() => setPage(id)} aria-current={page === id ? 'page' : undefined}
+                className={`px-3 py-2 rounded-lg ${page === id ? 'bg-[#142318] text-emerald-300' : 'text-slate-300'}`}>{label}</button>
+            ))}
+          </nav>
+          <div className="hidden lg:flex items-center gap-2 text-xs text-slate-400">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-mono text-emerald-400/90 font-semibold">IP and rules for Ayurveda</span>
           </div>
@@ -409,6 +425,12 @@ export default function App() {
 
         {/* Main Stage Content */}
         <main className="flex-1 p-4 lg:p-8 max-w-6xl mx-auto w-full flex flex-col justify-start">
+          {/* Both pages stay mounted, so switching does not lose any work. */}
+          <div className={page === 'passport' ? '' : 'hidden'}>
+            <ProductPassport apiBaseUrl={API_BASE_URL} lang={selectedLang} onInspect={setSelectedChunk} />
+          </div>
+
+          <div className={page === 'ask' ? 'contents' : 'hidden'}>
           {/* Centered Hero Stage (Always visible, expands when empty) */}
           <div className={`transition-all duration-300 w-full flex flex-col items-center ${analysisResult ? 'mb-8' : 'my-auto py-12'}`}>
   {/* Header Identity */}
@@ -554,10 +576,11 @@ export default function App() {
               <span>For Indian applicants, NBA Form III has been replaced by Form 8. This app uses the new forms.</span>
             </div>
           )}
+          </div>
         </main>
 
         {/* Persistent Legal Disclaimer Footer */}
-        <footer className="py-3 px-6 border-t border-[#142318] bg-[#070d09] text-center text-xs text-slate-400">
+        <footer className="app-bar py-3 px-6 border-t border-[#142318] bg-[#070d09] text-center text-xs text-slate-400">
           IP-SAKTI Sahayak gives information with sources. It is not legal advice.
         </footer>
       </div>

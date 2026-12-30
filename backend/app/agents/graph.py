@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, TypedDict
 from langgraph.graph import END, StateGraph
 
 from app.agents import scope as scope_check
-from app.agents import writer
+from app.agents import saved_answers, writer
 from app.agents.classifier import FormulationClassifier
 from app.agents.router import JurisdictionRouter
 from app.agents.specialists import AGENTS, named_provision_findings
@@ -35,6 +35,7 @@ NOTICE = "Information only, not legal advice. Please confirm with a registered p
 
 class AgentState(TypedDict, total=False):
     user_query: str
+    question: str  # as the person typed it
     user_answers: Optional[Dict[str, str]]
     forced_jurisdiction: Optional[str]
     note: Optional[Dict[str, Any]]  # what the first model understood
@@ -47,6 +48,7 @@ class AgentState(TypedDict, total=False):
     reasoning_trace: List[str]
     retrieved_chunks: List[Dict[str, Any]]
     sections: Dict[str, str]
+    findings: Dict[str, List[Dict[str, Any]]]
     final_response: str
     citations: List[str]
     evidence: Dict[str, Any]
@@ -58,9 +60,9 @@ class AgentState(TypedDict, total=False):
 def new_state(query: str, answers: Optional[Dict[str, str]] = None,
               jurisdiction: Optional[str] = None) -> AgentState:
     return AgentState(
-        user_query=query, user_answers=answers, forced_jurisdiction=jurisdiction, note=None, scope={}, refusal=None,
+        user_query=query, question=query, user_answers=answers, forced_jurisdiction=jurisdiction, note=None, scope={}, refusal=None,
         classification={}, routing={}, target_agents=[], agent_outputs={}, reasoning_trace=[],
-        retrieved_chunks=[], sections={}, final_response="", citations=[], evidence={},
+        retrieved_chunks=[], sections={}, findings={}, final_response="", citations=[], evidence={},
         escalate_to_human=False, needs_clarification=False, clarifying_questions=[],
     )
 
@@ -94,7 +96,11 @@ def scope_node(state: AgentState) -> Dict[str, Any]:
     query, hidden = guard.sanitize(state["user_query"])
     trace = [f"Privacy: hid {', '.join(hidden)}."] if hidden else []
     note = None
-    if llm.configured():
+    if saved := saved_answers.find(query, state.get("forced_jurisdiction")):
+        note = saved["note"]
+        trace.append("Common question: a saved answer is used.")
+        query = note["english"]
+    elif llm.configured():
         try:
             note = understand(query)
             if note["language"] != "en":
@@ -191,6 +197,9 @@ def _source_passages(state: AgentState, jurisdiction: str, findings: List[Dict[s
 def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
     """Replaces the prepared findings with checked sentences from the model, one jurisdiction at a time."""
     info = {"written_by": "prepared", "removed": 0, "notes": []}
+    if saved := saved_answers.find(state["question"], state.get("forced_jurisdiction")):
+        by_jurisdiction.update(saved["findings"])
+        return {**info, "written_by": "model", "saved": True}
     if not (llm.configured() and state["note"]):
         return info
     last_removed.clear()
@@ -273,12 +282,15 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
     }
     if written["written_by"] != "prepared":
         evidence["label"] = "Written with AI. Each point was checked against the words of its source"
+        if written.get("saved"):
+            evidence["label"] += ". Saved answer to a common question"
         if written["removed"]:
             evidence["label"] += f"; {written['removed']} more could not be proved and was left out"
     titles = {"IN": "India", "INT": "International"}
     body = [f"**{titles[j]}**\n{text}" for j, text in sections.items()]
     return {
         "sections": sections,
+        "findings": by_jurisdiction,
         "final_response": "\n\n".join(body + notes + [NOTICE]),
         "citations": anchors,
         "retrieved_chunks": cited + related,

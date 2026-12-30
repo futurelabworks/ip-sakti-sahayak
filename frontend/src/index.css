@@ -7,3 +7,20 @@
   color-scheme: dark;
   scrollbar-color: #2f4a37 transparent;
 }
+
+.print-only {
+  display: none;
+}
+
+/* The Product Passport is saved as a PDF through the browser's print window. */
+@media print {
+  :root { color-scheme: light; }
+  @page { margin: 14mm; }
+  .no-print, aside, body header.app-bar, footer.app-bar { display: none !important; }
+  .print-only { display: block; }
+  html, body, body * { background: #fff !important; color: #111 !important; border-color: #bbb !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .passport header, .passport li, .passport tr { break-inside: avoid; }
+  .passport h3 { break-after: avoid; }
+  .passport section, .passport > header { padding: 8px 12px !important; border-radius: 6px !important; }
+}

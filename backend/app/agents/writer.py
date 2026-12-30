@@ -58,7 +58,8 @@ sources is listed once at the top. Judge a statement only from the text of the s
   complete; is a word added that the text does not have.
 For a "not_supported" statement, write "corrected": the same point in one or two short plain English sentences that the text
 fully proves. Keep it useful for the person's question.
-Write it for that person: never mention "the text", "the source" or "the statement". If the text proves nothing useful, "corrected" is null.
+Write it as a fresh sentence about the law, for someone who has not seen the statement. Do not correct, contrast or comment
+("not specifically ...", "(not you)", "the rules do not say ..."). Never mention "the text", "the source" or "the statement". If the text proves nothing useful, "corrected" is null.
 For a "supported" statement, "corrected" is null. Return one verdict for every statement number."""
 
 CHECK_SCHEMA = llm.obj(verdicts={"type": "array", "items": llm.obj(
@@ -139,6 +140,16 @@ def _tidy(text: str, question: str, order: int) -> str:
     return text
 
 
+# Sentences about the check or about what the law leaves out. They confuse the reader, who never saw the first draft.
+COMMENT = re.compile(r"\b(rules?|law|act|section|provisions?) provided\b|\b(do|does) not (specify|state|mention|say|explicitly)\b|\bnot specifically\b", re.IGNORECASE)
+
+
+def _without_comments(text: str) -> str:
+    text = re.sub(r"\s*\(not [^)]{1,40}\)", "", text)
+    text = re.sub(r",\s*not specifically [^.;]*", "", text)
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", text) if not COMMENT.search(s))
+
+
 def _check(model: str, question: str, points: List[Dict[str, Any]], max_wait: float) -> Dict[int, Dict[str, Any]]:
     # Each source is sent once, because the free plan counts every repeated word.
     texts = {s["chunk_id"]: s for p in points for s in p["_texts"]}
@@ -194,7 +205,7 @@ def write(question: str, passages: List[Dict[str, Any]], reviewed_points: List[s
                 kept.append(p)
                 continue
             removed.append({"text": p["text"], "reason": f"second model: {verdict['reason']}"[:300]})
-            corrected = _tidy(verdict.get("corrected") or "", question, p["_order"])
+            corrected = _without_comments(_tidy(verdict.get("corrected") or "", question, p["_order"]))
             if corrected and not META.search(corrected) and numbers_and_references_match(corrected, p["_texts"], question):
                 repairs.append({**p, "text": corrected})
     if repairs:

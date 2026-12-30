@@ -10,8 +10,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from app.agents.graph import ask, new_state, orchestration_graph, retriever
+from app.agents.graph import ask, guard, new_state, orchestration_graph, retriever
 from app.agents.specialists import AGENTS
+from app.passport import engine as passport_engine, facts as passport_facts, reader as passport_reader
 from app.rag.corpus import load_official, load_passages
 from app.evaluation.compare_search import compare
 from app.rag.vector_store import StoreError
@@ -76,6 +77,16 @@ class TranslationResponse(BaseModel):
     translated: bool
     target_language: str
     language_name: str
+
+
+class ProductDescription(BaseModel):
+    description: str = Field(..., min_length=3, max_length=1500)
+
+
+class PassportRequest(BaseModel):
+    facts: Dict[str, str]
+    turnover_crore: Optional[float] = Field(default=None, ge=0, le=1_000_000, description="Yearly turnover, in crore rupees")
+    sales_crore: Optional[float] = Field(default=None, ge=0, le=1_000_000, description="Yearly sales of the product at the factory price, in crore rupees")
 
 
 def _present(state: Dict[str, Any]) -> Dict[str, Any]:
@@ -150,6 +161,12 @@ def dev_check_answers(only: str = "", restart: bool = False):
     return check_answers.status(only, restart)
 
 
+@router.get("/dev/make-saved-answers")
+def dev_make_saved_answers(redo: str = ""):
+    _test_app_only()
+    return check_answers.make_saved(redo)
+
+
 @router.get("/dev/translate")
 def dev_translate(lang: str = "hi"):
     """Translates real answers, so that a speaker of the language can review them."""
@@ -163,6 +180,25 @@ def dev_translate(lang: str = "hi"):
             result, translated = bhashini_service.translate(text, lang)
             out.append({"english": text, "result": result, "translated": translated})
     return out
+
+
+@router.get("/passport/questions")
+def passport_questions():
+    return {"questions": passport_facts.QUESTIONS}
+
+
+@router.post("/passport/read")
+def passport_read(payload: ProductDescription):
+    """Suggests the facts from a description. Nothing is stored."""
+    text, _ = guard.sanitize(payload.description)
+    return passport_reader.read(text)
+
+
+@router.post("/passport")
+def passport(payload: PassportRequest):
+    if payload.turnover_crore is not None and payload.sales_crore is not None and payload.sales_crore > payload.turnover_crore:
+        raise HTTPException(status_code=400, detail="Sales of the product can't be more than the yearly turnover.")
+    return passport_engine.build(payload.facts, payload.turnover_crore, payload.sales_crore)
 
 
 @router.post("/analyze", response_model=AnalysisResponse)
