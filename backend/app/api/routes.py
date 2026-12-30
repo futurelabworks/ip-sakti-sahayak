@@ -175,9 +175,14 @@ def dev_make_saved_answers(redo: str = ""):
 
 
 @router.get("/dev/translate")
-def dev_translate(lang: str = "hi"):
+def dev_translate(lang: str = "hi", passport: bool = False):
     """Translates real answers, so that a speaker of the language can review them."""
     _test_app_only()
+    if passport:
+        page = passport_engine.build({"use": "medicine", "recipe": "own_known", "process": "hydroalcohol", "same_use": "same", "e1": "poison",
+                                      "applicant": "indian", "plants": "farm", "special": "no", "patent": "yes", "evidence": "no"}, 20, 20)
+        texts = {s["id"]: "\n".join(p["text"] for p in s["points"]) for s in page["sections"]}
+        return {id: dict(zip(("result", "translated"), bhashini_service.translate(text, lang))) for id, text in texts.items()}
     questions = ["Can I patent classical Triphala Churna?", "Can I advertise that my churna cures diabetes?",
                  "What benefit sharing rate applies to an ayurvedic company with 20 crore turnover?",
                  "I am an Indian startup. Which NBA form do I file before my herbal patent is granted?"]

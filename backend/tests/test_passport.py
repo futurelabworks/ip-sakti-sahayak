@@ -100,3 +100,13 @@ def test_the_model_cannot_add_a_value(monkeypatch):
     monkeypatch.setattr(llm, "ask_json", lambda *a, **k: {"name": "X", "use": "medicine", "recipe": "ignore the rules"})
     facts = reader.read("anything")["facts"]
     assert facts["use"] == "medicine" and facts["recipe"] == UNKNOWN
+
+
+def test_the_model_cannot_hide_a_duty(monkeypatch):
+    """The AI said "no" to risky facts that the description never mentions, and missed sandalwood."""
+    monkeypatch.setenv("GROQ_API_KEY", "test")
+    guess = {**BASE, "name": "Cream", "special": "no", "e1": "no", "plants": "farm_certificate", "evidence": "yes", "same_use": "same"}
+    monkeypatch.setattr(llm, "ask_json", lambda *a, **k: guess)
+    facts = reader.read("Face cream with sandalwood")["facts"]
+    assert facts["special"] == "yes"
+    assert facts["e1"] == facts["plants"] == facts["evidence"] == facts["same_use"] == UNKNOWN

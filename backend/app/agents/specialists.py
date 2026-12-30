@@ -37,6 +37,16 @@ def ip_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
         return [finding(
             "No. A plant, its parts and its seeds cannot be patented in India. Finding a living thing that already exists "
             "in nature is a discovery, not an invention.", f"{PA}, Section 3(j)", f"{PA}, Section 3(c)")]
+    if re.search(r"\b(renewal|lapsed?|restore|restoration)\b", query, re.I):
+        return [finding(
+            "You may be able to get it back. Apply to the Controller in Form 15 within eighteen months from the date on which the patent "
+            "stopped. You must show that you did not miss the renewal fee on purpose and that you applied without undue delay.", f"{PA}, Section 60", f"{PA}, Section 61", "Patents Rules 2003, Rule 84")]
+    if re.search(r"\b(cancel\w*|revok\w+|revocation)\b", query, re.I):
+        return [
+            finding("Yes. Within one year from the date on which the grant is published, a person with an interest in the matter can oppose the patent.",
+                    f"{PA}, Section 25"),
+            finding("The High Court can also cancel a patent. A person with an interest or the Central Government can ask for it. Grounds include: it is not "
+                    "new, it is obvious, or the origin of the plants is missing or wrong.", f"{PA}, Section 64")]
     if "classical" in c:
         out.append(finding(
             "A classical recipe taken from an authoritative text has very little chance of getting a product patent in India. "

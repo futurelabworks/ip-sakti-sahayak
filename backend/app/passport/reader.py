@@ -26,7 +26,7 @@ def read(description: str) -> Dict[str, Any]:
     if llm.configured():
         try:
             found = llm.ask_json(llm.UNDERSTAND_MODEL, SYSTEM, f"<description>\n{description}\n</description>", SCHEMA, max_tokens=900)
-            return {"name": found["name"].strip()[:80], "facts": f.clean(found), "read_by": "model"}
+            return {"name": found["name"].strip()[:80], "facts": f.careful(f.clean(found), description), "read_by": "model"}
         except llm.LLMError as error:
             logger.warning("Product reader is off: %s", error)
     return {"name": "", "facts": f.from_words(description), "read_by": "words"}

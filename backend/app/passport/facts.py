@@ -71,7 +71,7 @@ WORDS = [
     ("process", "hydroalcohol", r"\b(hydro-?alcohol\w*|ethanol\w*|water and alcohol)\b"),
     ("process", "water", r"\b(water|aqueous) extract\b"),
     ("process", "traditional", r"\b(powder|churna|kwatha?|decoction|whole herb|bhasma)\b"),
-    ("e1", "metal", r"\b(bhasma|pishti|mercury|gold ash|lead)\b"),
+    ("e1", "metal", r"\b(bhasma|pishti|mercury|gold ash|lead)\b|भस्म|पिष्टी"),
     ("applicant", "foreign", r"\b(foreign|nri|non-?resident|(german|us|american|uk|japanese) (company|parent|owner))\b"),
     ("applicant", "practitioner", r"\b(i am a|as a) (vaidya?|hakim|ayush (doctor|practitioner))\b"),
     ("applicant", "indian", r"\b(we are|i am) an? indian\b|\bindian (company|startup|citizen)\b"),
@@ -79,9 +79,27 @@ WORDS = [
     ("plants", "farm", r"\b(farm\w*|cultivat\w+|grown?)\b"),
     ("plants", "abroad", r"\b(imported|from (nepal|china|sri lanka|indonesia))\b"),
     ("plants", "market", r"\b(trader|mandi|market)\b"),
-    ("special", "yes", r"\b(red sanders|sandalwood|agarwood|chandan)\b"),
+    ("special", "yes", r"\b(red sanders|sandalwood|agarwood|chandan)\b|चंदन|अगर ?काष्ठ|रक्त ?चंदन"),
     ("patent", "yes", r"\bpatent\w*\b"),
 ]
+
+
+# A wrong "no" here would hide a duty, so the AI may not decide these without the words in the description.
+NEEDS_WORDS = {
+    ("e1", "no"): r"\bno (poison\w*|toxic|metals?|bhasma)|schedule e",
+    ("special", "no"): r"\bno (sandalwood|red sanders|agarwood)",
+    ("plants", "farm_certificate"): r"certificate|प्रमाण ?पत्र",
+    ("evidence", "yes"): r"\b(tests?|tested|trial|study|studies|data|results?|evidence|proof)\b|परीक्षण|अध्ययन",
+    ("same_use", "same"): r"\b(same|traditional|textual) (use|indication)|as in the (old )?book|उपयोग",
+    ("same_use", "new"): r"\bnew (use|indication)|नया उपयोग",
+}
+
+
+def careful(facts: Dict[str, str], text: str) -> Dict[str, str]:
+    """Keeps only what the description supports, and adds the special plants and metals that it names."""
+    kept = {k: UNKNOWN if (k, v) in NEEDS_WORDS and not re.search(NEEDS_WORDS[k, v], text, re.IGNORECASE) else v for k, v in facts.items()}
+    named = from_words(text)
+    return {**kept, **{k: named[k] for k in ("special", "e1") if named[k] != UNKNOWN}}
 
 
 def from_words(text: str) -> Dict[str, str]:

@@ -208,6 +208,7 @@ def _write_answer(state: AgentState, by_jurisdiction: Dict[str, List[Dict[str, A
             answer = writer.write(state["user_query"], _source_passages(state, j, prepared), [f["text"] for f in prepared])
         except llm.LLMError as error:
             logger.warning("Answer writer is off: %s", error)
+            info["busy"] = True
             continue
         info["removed"] += len(answer["removed"])
         if os.getenv("DEV_TOOLS") == "1":
@@ -243,6 +244,11 @@ def synthesis_node(state: AgentState) -> Dict[str, Any]:
 
     written = _write_answer(state, by_jurisdiction)
     all_findings = [f for j in active for f in by_jurisdiction[j]]
+    if not all_findings and written.get("busy"):
+        return _refusal(state, {
+            "kind": "busy", "title": "Many people are asking right now",
+            "message": "The free AI limit is used up for the moment, and I have no prepared answer for this question. Please ask again in a minute.",
+        }, "Stopped: the AI limit is used up.")
     if not all_findings:
         return _refusal(state, {
             "kind": "no_finding", "title": "I couldn't find a checked answer",

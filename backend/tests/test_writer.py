@@ -179,3 +179,21 @@ def test_comments_about_the_check_are_removed():
 def test_long_sections_are_answered_from_a_full_summary():
     result = graph.ask("What does Section 25 of the Patents Act say?")
     assert "within one year" in result["final_response"] and "before the patent is granted" in result["final_response"]
+
+
+def test_a_busy_model_is_not_reported_as_missing_law(monkeypatch, models):
+    def busy(model, *args, **kwargs):
+        if model == llm.WRITE_MODEL:
+            raise llm.LLMError("limit")
+        return models(model, *args, **kwargs)
+
+    models.note = {"language": "en", "english": "x", "intent": "law", "topics": ["patent"], "depends_on_product_type": False, "searches": []}
+    monkeypatch.setattr(llm, "ask_json", busy)
+    assert graph.ask("Who can own a herbal patent together?")["refusal"]["kind"] == "busy"
+    assert "eighteen months" in graph.ask("I forgot to pay the renewal fee and lost my herbal patent. Can I get it back?")["final_response"]
+
+
+def test_cancelling_a_patent_has_a_prepared_answer(models):
+    models.note = {"language": "en", "english": "x", "intent": "law", "topics": ["patent"], "depends_on_product_type": False, "searches": []}
+    models.points = []
+    assert "Patents Act 1970, Section 64" in graph.ask("Can someone cancel my herbal patent after it is granted?")["citations"]
