@@ -38,5 +38,5 @@ def run() -> Dict[str, Any]:
         wrong = {k: {"read": read["facts"][k], "expected": v} for k, v in product["facts"].items() if read["facts"][k] != v}
         rows.append({"text": product["text"], "name": read["name"], "read_by": read["read_by"], "wrong": wrong,
                      "type": engine.product_type(read["facts"])["type"], "expected_type": product["type"], "facts": read["facts"]})
-        time.sleep(4)
+        time.sleep(20)  # the free plan allows about three readings a minute
     return {"right_type": sum(r["type"] == r["expected_type"] for r in rows), "no_mistake": sum(not r["wrong"] for r in rows), "total": len(rows), "products": rows}

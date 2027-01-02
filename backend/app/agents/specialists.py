@@ -153,7 +153,7 @@ def abs_agent(category: str, query: str, topics: List[str]) -> List[Finding]:
                                f"{AR}, 2014 Guidelines"))
     if ask(r"\b(penalt\w+|fine|punish\w*|violat\w+)\b"):
         out.append(finding(
-            "Breaking these duties can bring a penalty from ₹1 lakh to ₹50 lakh, or more if the damage is greater.",
+            "Breaking these rules can bring a penalty from ₹1 lakh to ₹50 lakh, or more if the damage is greater.",
             f"{BD}, Section 55"))
     return out
 

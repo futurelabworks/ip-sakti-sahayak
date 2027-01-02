@@ -168,7 +168,7 @@ def biodiversity(f: Dict[str, str]) -> Dict[str, Any]:
         level = "stop"
         points.append(_p("bio.special", "Red sanders, sandalwood, agarwood and notified threatened species have a higher share: at least 5% of the sale, auction or "
                          "purchase amount, paid in advance. The authority decides each case.", f"{AR}, Regulation 5" if who != "foreign" else f"{AR}, Regulation 4"))
-    points.append(_p("bio.penalty", "Breaking these duties can bring a penalty from ₹1 lakh to ₹50 lakh, or more if the damage is greater.", f"{BD}, Section 55"))
+    points.append(_p("bio.penalty", "Breaking these rules can bring a penalty from ₹1 lakh to ₹50 lakh, or more if the damage is greater.", f"{BD}, Section 55"))
     return {"verdict": verdict, "level": level, "points": points, "exempt": exempt}
 
 

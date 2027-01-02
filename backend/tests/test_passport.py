@@ -110,3 +110,9 @@ def test_the_model_cannot_hide_a_duty(monkeypatch):
     facts = reader.read("Face cream with sandalwood")["facts"]
     assert facts["special"] == "yes"
     assert facts["e1"] == facts["plants"] == facts["evidence"] == facts["same_use"] == UNKNOWN
+
+
+def test_words_understand_a_no():
+    assert from_words("Indian company, no patent.")["patent"] == "no"
+    assert from_words("I do not want a patent")["patent"] == "no"
+    assert from_words("It has a herb that is not in any Ayurvedic book")["recipe"] == "own_other"

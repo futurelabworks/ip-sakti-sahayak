@@ -66,6 +66,7 @@ WORDS = [
     ("use", "food", r"\b(food|tea|drink|bar|candy|biscuit|laddu|nutrition\w*|aahara?|snack)\b"),
     ("use", "medicine", r"\b(medicine|treat\w*|cure\w*|disease|pain|diabetes|fever|cough|arthritis|disorder)\b"),
     ("recipe", "classical", r"\b(classical|charaka?|sushruta|sharangadhara|samhita|bhavaprakash\w*|sahasrayogam|old (ayurvedic )?book)\b"),
+    ("recipe", "own_other", r"\bnot in (any|the|those|these) (\w+ ){0,2}books?\b"),
     ("recipe", "own_known", r"\b(my own|own recipe|new (blend|mix\w*|combination|recipe)|blend\w*)\b"),
     ("process", "purified", r"\b(purified|isolated|fraction|marker compounds?)\b"),
     ("process", "hydroalcohol", r"\b(hydro-?alcohol\w*|ethanol\w*|water and alcohol)\b"),
@@ -80,6 +81,7 @@ WORDS = [
     ("plants", "abroad", r"\b(imported|from (nepal|china|sri lanka|indonesia))\b"),
     ("plants", "market", r"\b(trader|mandi|market)\b"),
     ("special", "yes", r"\b(red sanders|sandalwood|agarwood|chandan)\b|चंदन|अगर ?काष्ठ|रक्त ?चंदन"),
+    ("patent", "no", r"\b(no|not|without|don't) (\w+ ){0,3}patent"),
     ("patent", "yes", r"\bpatent\w*\b"),
 ]
 
